@@ -349,8 +349,6 @@ textarea{min-height:70px; resize:vertical}
   <span class="dot" id="syncDot"></span>
   <span id="syncText">جارٍ الاتصال…</span>
   <span class="idwrap">👤 <input type="text" id="idName" placeholder="الاسم الكامل (Hussam Afour)"></span>
-  <span class="spacer"></span>
-  <span id="adminArea"></span>
 </div>
 
 <div class="wrap">
@@ -485,32 +483,15 @@ function initIdentityField(){
 initIdentityField();
 
 /* ======================= وضع المنظّم ======================= */
-function renderAdminArea(){
-  var el = document.getElementById('adminArea');
-  if(isAdmin){
-    el.innerHTML = '<span class="admin-badge">👑 وضع المنظّم مفعّل</span> '+
-      '<button onclick="adminLogout()" style="margin-inline-start:6px">خروج</button>';
-    return;
-  }
-  if(showAdminForm){
-    el.innerHTML =
-      '<span class="idwrap"><input type="password" id="adminPinInput" placeholder="رمز المنظّم" style="width:120px">'+
-      '<button onclick="checkAdminPin()">دخول</button>'+
-      '<button onclick="cancelAdminForm()" style="background:none;border:none">✕</button></span>';
-    var inp = document.getElementById('adminPinInput');
-    if(inp){ inp.focus(); inp.addEventListener('keydown', function(e){ if(e.key==='Enter') checkAdminPin(); }); }
-  } else {
-    el.innerHTML = '<button id="adminBtn" onclick="openAdminForm()">👑 دخول كمنظّم</button>';
-  }
-}
-function openAdminForm(){ showAdminForm = true; renderAdminArea(); }
-function cancelAdminForm(){ showAdminForm = false; renderAdminArea(); }
+/* زر الدخول كمنظّم ونموذج الرمز باتا ضمن adminHintHtml() (تحت عنوان الحفلة) فقط — لا يوجد مكان آخر لهما */
+function openAdminForm(){ showAdminForm = true; renderHero(); }
+function cancelAdminForm(){ showAdminForm = false; renderHero(); }
 function checkAdminPin(){
   var v = document.getElementById('adminPinInput').value;
-  if(v === ADMIN_PIN){ isAdmin = true; showAdminForm = false; localStorage.setItem(ADMIN_KEY,'ok'); renderAdminArea(); render(); toast('تم تفعيل وضع المنظّم'); }
+  if(v === ADMIN_PIN){ isAdmin = true; showAdminForm = false; localStorage.setItem(ADMIN_KEY,'ok'); render(); toast('تم تفعيل وضع المنظّم'); }
   else toast('رمز غير صحيح');
 }
-function adminLogout(){ isAdmin = false; localStorage.removeItem(ADMIN_KEY); renderAdminArea(); render(); }
+function adminLogout(){ isAdmin = false; localStorage.removeItem(ADMIN_KEY); render(); }
 
 /* ======================= تخزين محلي ======================= */
 function saveLocal(s){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); }catch(e){} }
@@ -641,7 +622,6 @@ function isTypingInForm(){
 function render(){
   if(!gateIsOpen()) return;
   if(isTypingInForm()) return;
-  renderAdminArea();
   renderHero();
   renderTabs();
   if(!state.meta){
@@ -671,7 +651,13 @@ document.getElementById('tabs').addEventListener('click', function(e){
 /* ---------- الترويسة ومعلومات الحفلة ---------- */
 function adminHintHtml(){
   if(isAdmin) return '<div class="admin-hint">👑 أنت في وضع المنظّم — <button onclick="adminLogout()">خروج من وضع المنظّم</button></div>';
-  return '<div class="admin-hint">هل أنت المنظّم؟ <button onclick="openAdminForm(); document.getElementById(\'tabs\').scrollIntoView(false);">ادخل برمزك هنا ⬆</button></div>';
+  if(showAdminForm){
+    return '<div class="admin-hint"><span class="idwrap">'+
+      '<input type="password" id="adminPinInput" placeholder="رمز المنظّم" style="width:120px">'+
+      '<button onclick="checkAdminPin()">دخول</button>'+
+      '<button onclick="cancelAdminForm()" style="background:none;border:none">✕</button></span></div>';
+  }
+  return '<div class="admin-hint">هل أنت المنظّم؟ <button onclick="openAdminForm()">ادخل برمزك هنا</button></div>';
 }
 function renderHero(){
   var h = document.getElementById('heroInner');
@@ -711,6 +697,10 @@ function renderHero(){
   html += adminHintHtml();
   h.innerHTML = html;
   updateCountdown();
+  if(showAdminForm && !isAdmin){
+    var pinInp = document.getElementById('adminPinInput');
+    if(pinInp){ pinInp.focus(); pinInp.addEventListener('keydown', function(e){ if(e.key==='Enter') checkAdminPin(); }); }
+  }
 }
 function toggleHeroDetails(){ heroExpanded = !heroExpanded; renderHero(); }
 function downloadIcs(){
