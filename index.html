@@ -498,29 +498,40 @@ function saveLocal(s){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); 
 function loadLocal(){ try{ var v = localStorage.getItem(LOCAL_KEY); return v? JSON.parse(v): null; }catch(e){ return null; } }
 
 /* ======================= Firebase REST ======================= */
+/* نطلب ETag مع كل قراءة، ونرسله كشرط (if-match) مع كل كتابة.
+   هيك إذا كتب شخصان بنفس اللحظة، الثاني ما بيمحي تعديل الأول بصمت —
+   Firebase بيرفض كتابته (412) ونحن نعيد المحاولة تلقائياً فوق أحدث نسخة. */
 function fetchRemote(){
   var ctrl = new AbortController();
   var t = setTimeout(function(){ctrl.abort();}, 7000);
-  return fetch(REMOTE_BASE, {signal:ctrl.signal}).then(function(r){
+  return fetch(REMOTE_BASE, {signal:ctrl.signal, headers:{'X-Firebase-ETag':'true'}}).then(function(r){
     clearTimeout(t);
     if(!r.ok) throw new Error('http '+r.status);
-    return r.json();
-  }).then(function(j){
-    if(j === null || j === undefined) return emptyState();
+    var etag = r.headers.get('ETag');
+    return r.json().then(function(j){ return {json:j, etag:etag}; });
+  }).then(function(res){
+    var j = res.json;
+    if(j === null || j === undefined) j = emptyState();
     var base = emptyState();
     for(var k in base){ if(j[k] === undefined) j[k] = base[k]; }
-    return j;
+    return {data:j, etag:res.etag};
   }).catch(function(e){ clearTimeout(t); return undefined; });
 }
-function pushRemote(s){
+function pushRemote(s, etag){
   var ctrl = new AbortController();
   var t = setTimeout(function(){ctrl.abort();}, 7000);
+  var headers = {'Content-Type':'application/json'};
+  if(etag) headers['if-match'] = etag;
   return fetch(REMOTE_BASE, {
     method:'PUT', signal:ctrl.signal,
-    headers:{'Content-Type':'application/json'},
+    headers: headers,
     body: JSON.stringify(s)
-  }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error('http '+r.status); return true; })
-    .catch(function(e){ clearTimeout(t); return false; });
+  }).then(function(r){
+    clearTimeout(t);
+    if(r.status === 412) return 'conflict';
+    if(!r.ok) throw new Error('http '+r.status);
+    return true;
+  }).catch(function(e){ clearTimeout(t); return false; });
 }
 
 var isSyncing = false;
@@ -535,24 +546,34 @@ function sync(){
   if(!gateIsOpen()) return Promise.resolve();
   if(isSyncing) return Promise.resolve();
   isSyncing = true;
-  return fetchRemote().then(function(remote){
+  return fetchRemote().then(function(res){
     isSyncing = false;
-    if(remote === undefined){ setDot('bad'); return; }
-    state = remote; state.updatedAt = state.updatedAt || Date.now();
+    if(res === undefined){ setDot('bad'); return; }
+    state = res.data; state.updatedAt = state.updatedAt || Date.now();
     saveLocal(state); setDot('ok'); render();
   });
 }
 function manualRefresh(){ setDot(null); sync(); }
 
-function mutate(fn){
+/* نعيد المحاولة تلقائياً عند تضارب الكتابة المتزامنة (412) — حتى 6 مرات،
+   كل مرة فوق أحدث نسخة فعلية من السيرفر، فلا يُفقد أي تسجيل لأي شخص. */
+function mutate(fn, attempt){
+  attempt = attempt || 0;
   setDot(null);
-  return fetchRemote().then(function(remote){
-    var base = (remote === undefined) ? state : remote;
+  return fetchRemote().then(function(res){
+    var base = (res === undefined) ? state : res.data;
+    var etag = (res === undefined) ? null : res.etag;
     var next = JSON.parse(JSON.stringify(base));
     fn(next);
     next.updatedAt = Date.now();
     state = next; saveLocal(state); render();
-    return pushRemote(next).then(function(ok){ setDot(ok?'ok':'bad'); });
+    return pushRemote(next, etag).then(function(result){
+      if(result === 'conflict'){
+        if(attempt < 6) return mutate(fn, attempt+1);
+        setDot('bad'); toast('في تحديثات متزامنة كثيرة، حاول مرة ثانية.'); return;
+      }
+      setDot(result ? 'ok' : 'bad');
+    });
   });
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
