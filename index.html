@@ -579,8 +579,17 @@ function esc(s){
   });
 }
 
+/* لا نُعيد بناء الصفحة أثناء كتابة المستخدم في أي حقل — لتجنّب مسح ما يكتبه بسبب التزامن الدوري كل 8 ثوانٍ */
+function isTypingInForm(){
+  var el = document.activeElement;
+  if(!el) return false;
+  var tag = el.tagName;
+  var wrap = document.getElementById('wrap');
+  return (tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') && wrap && wrap.contains(el);
+}
 function render(){
   if(!gateIsOpen()) return;
+  if(isTypingInForm()) return;
   renderAdminArea();
   renderHero();
   renderTabs();
