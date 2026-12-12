@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>منصة تحضير الحفلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* احتفالي دافئ وفاخر: نبيذي عميق + ذهب عتيق + كهرماني، كأمسية سهرة أنيقة */
+  --bg:#20111a; --bg-soft:#2a1620; --card:#2e1824; --card-hi:#3a1f2d;
+  --border:#5c3144; --gold:#cd9a3a; --gold-soft:#eac466; --text:#f7ead9;
+  --muted:#c4a4a0; --green:#5a9b74; --red:#c4495b; --blue:#4a7f8c;
+  --shadow:0 14px 34px rgba(10,2,8,.45);
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Tajawal',system-ui,sans-serif; background:var(--bg); color:var(--text);
+  min-height:100vh; position:relative; line-height:1.6;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(800px 480px at 15% -10%, rgba(205,154,58,.16), transparent 60%),
+    radial-gradient(800px 480px at 100% 0%, rgba(196,73,91,.12), transparent 60%),
+    radial-gradient(640px 420px at 50% 110%, rgba(90,155,116,.08), transparent 60%),
+    var(--bg);
+}
+.wrap{max-width:980px; margin:0 auto; padding:16px 14px 60px}
+a{color:var(--gold-soft)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important;}
+}
+
+/* toast */
+#toastBox{
+  position:fixed; bottom:18px; left:50%; z-index:300;
+  background:#241019; border:1px solid var(--gold); color:var(--text);
+  padding:10px 20px; border-radius:10px; font-size:13px; box-shadow:var(--shadow);
+  opacity:0; transform:translate(-50%,10px); transition:opacity .3s var(--ease), transform .3s var(--ease);
+  pointer-events:none; max-width:90vw; text-align:center;
+}
+
+/* بوابة كلمة السر */
+.gate{
+  position:fixed; inset:0; z-index:200; background:var(--bg); display:flex;
+  align-items:center; justify-content:center; padding:20px;
+}
+.gate-card{
+  max-width:360px; width:100%; background:var(--card); border:1px solid var(--gold);
+  border-radius:16px; padding:30px 24px; text-align:center; box-shadow:var(--shadow);
+  animation:popIn .45s var(--ease);
+}
+@keyframes popIn{from{opacity:0; transform:scale(.93) translateY(12px)} to{opacity:1; transform:none}}
+.gate-card h2{color:var(--gold-soft); margin:0 0 6px; font-family:'Amiri',serif; font-size:24px}
+.gate-card p{color:var(--muted); font-size:13px; margin:0 0 16px}
+.gate-card input{text-align:center; letter-spacing:1px}
+.gate-card .btn{width:100%; margin-top:10px}
+.gate-err{color:var(--red); font-size:13px; min-height:18px; margin-top:8px}
+
+/* sync bar */
+.syncbar{
+  position:sticky; top:0; z-index:50; backdrop-filter:blur(10px);
+  background:rgba(32,17,26,.82); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px; padding:8px 14px; font-size:13px; color:var(--muted);
+  flex-wrap:wrap;
+}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none; transition:background .2s}
+.dot.ok{background:var(--green); box-shadow:0 0 8px var(--green)}
+.dot.bad{background:var(--red)}
+.syncbar .spacer{margin-inline-start:auto}
+.idwrap{display:flex; align-items:center; gap:4px}
+.idwrap input{
+  width:170px; min-height:30px; padding:4px 10px; font-size:12px; border-radius:14px;
+  background:var(--bg-soft); border:1px solid var(--border); color:var(--text); font-family:inherit;
+}
+.syncbar button{
+  background:var(--card-hi); color:var(--text); border:1px solid var(--border);
+  padding:6px 12px; border-radius:20px; font-family:inherit; font-size:12px; cursor:pointer;
+  transition:border-color .18s, transform .18s;
+}
+.syncbar button:hover{border-color:var(--gold); transform:translateY(-1px)}
+.admin-badge{background:var(--gold); color:#2a1407; border:1px solid var(--gold); font-weight:700; cursor:default; padding:6px 12px; border-radius:20px; font-size:12px}
+#adminBtn{
+  background:linear-gradient(135deg,var(--gold),var(--gold-soft))!important; color:#2a1407!important; border:1px solid var(--gold)!important;
+  font-weight:700!important; font-size:13px!important; padding:8px 16px!important; border-radius:20px!important;
+  box-shadow:0 2px 10px rgba(205,154,58,.3);
+}
+
+/* hero */
+.hero{position:relative; text-align:center; padding:30px 10px 10px; overflow:hidden}
+.hero-glow{
+  position:absolute; inset:-30px 0 auto 0; height:200px; z-index:0; pointer-events:none;
+  background:radial-gradient(360px 180px at 50% 10%, rgba(205,154,58,.22), transparent 70%);
+  animation:glowPulse 7s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:.7}50%{opacity:1}}
+.hero-inner{position:relative; z-index:1}
+.hero h1{
+  font-family:'Amiri',serif; font-size:clamp(28px,5.5vw,42px); font-weight:700; margin:0 0 6px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-soft));
+  -webkit-background-clip:text; background-clip:text; color:transparent; text-wrap:balance;
+}
+.hero-divider{display:flex; align-items:center; gap:10px; justify-content:center; margin:4px 0 12px; color:var(--gold)}
+.hero-divider::before,.hero-divider::after{content:""; flex:1; max-width:64px; height:1px; background:linear-gradient(90deg,transparent,var(--gold))}
+.hero-divider::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px 0}
+.chip{
+  background:var(--card); border:1px solid var(--border); border-radius:999px;
+  padding:6px 14px; font-size:13px; color:var(--muted);
+}
+.chip b{color:var(--text)}
+.countdown{font-family:'Amiri',serif; font-size:16px; color:var(--gold-soft); margin-top:8px}
+.editmeta-btn{
+  background:none;border:1px dashed var(--border);color:var(--muted);border-radius:10px;
+  padding:5px 12px;font-family:inherit;font-size:12px;cursor:pointer;margin-top:10px;
+  transition:border-color .18s,color .18s;
+}
+.editmeta-btn:hover{border-color:var(--gold); color:var(--gold-soft)}
+.admin-hint{text-align:center; margin:4px 0 2px; font-size:12px; color:var(--muted)}
+.admin-hint button{
+  background:none; border:none; color:var(--gold-soft); font-family:inherit; font-size:12px;
+  text-decoration:underline; cursor:pointer; padding:4px;
+}
+.inline-form{
+  max-width:320px; margin:10px auto 0; background:var(--card-hi); border:1px solid var(--border);
+  border-radius:14px; padding:14px;
+}
+.inline-form .btn-row{justify-content:center}
+
+/* nav tabs */
+.tabs{
+  display:flex; gap:6px; overflow-x:auto; padding:10px 2px 0; margin-bottom:10px;
+  border-bottom:1px solid var(--border); -webkit-overflow-scrolling:touch;
+}
+.tab{
+  flex:none; background:none; border:none; border-bottom:2px solid transparent; color:var(--muted);
+  padding:10px 16px; font-family:inherit; font-size:14px;
+  font-weight:700; cursor:pointer; white-space:nowrap; transition:color .18s, border-color .18s;
+}
+.tab.active{color:var(--gold-soft); border-bottom-color:var(--gold)}
+.panel{display:none; animation:fade .3s var(--ease)}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+/* cards / generic */
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 10px; font-size:17px; font-family:'Amiri',serif; font-weight:700; color:var(--gold-soft)}
+.muted{color:var(--muted); font-size:13px}
+.summary-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px}
+.stat{
+  flex:1; min-width:110px; background:var(--card-hi); border:1px solid var(--border);
+  border-radius:12px; padding:12px; text-align:center;
+}
+.stat b{display:block; font-family:'Amiri',serif; font-size:24px; color:var(--gold-soft)}
+.stat span{font-size:12px; color:var(--muted)}
+
+/* forms */
+label{display:block; font-size:13px; color:var(--muted); margin:8px 0 4px}
+input[type=text], input[type=number], input[type=password], textarea, select{
+  width:100%; background:var(--bg-soft); border:1px solid var(--border); color:var(--text);
+  border-radius:10px; padding:11px 12px; font-family:inherit; font-size:14px; min-height:44px;
+  transition:border-color .18s, box-shadow .18s;
+}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(205,154,58,.18)}
+textarea{min-height:70px; resize:vertical}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.btn{
+  background:linear-gradient(135deg,var(--gold),var(--gold-soft)); color:#2a1407; border:none;
+  padding:11px 18px; border-radius:10px; font-family:inherit; font-weight:900; font-size:14px;
+  cursor:pointer; min-height:44px; box-shadow:0 4px 14px rgba(205,154,58,.25);
+  transition:transform .18s var(--ease), box-shadow .18s var(--ease), filter .18s;
+}
+.btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(205,154,58,.35); filter:brightness(1.05)}
+.btn:active{transform:translateY(0)}
+.btn.secondary{background:var(--card-hi); color:var(--text); border:1px solid var(--border); font-weight:700; box-shadow:none}
+.btn.secondary:hover{border-color:var(--gold); box-shadow:none}
+.btn.danger{background:none; border:1px solid var(--red); color:var(--red); font-weight:700; box-shadow:none}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.iconbtn{
+  background:none; border:1px solid var(--border); color:var(--muted); border-radius:50%;
+  width:32px; height:32px; min-height:32px; cursor:pointer; font-size:14px; line-height:1;
+  transition:border-color .18s, color .18s;
+}
+.iconbtn:hover{border-color:var(--red); color:var(--red)}
+.admin-only-note{font-size:12px; color:var(--muted); background:var(--bg-soft); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px}
+
+/* entries list */
+.entry{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--card-hi); border:1px solid var(--border); border-radius:12px;
+  padding:10px 12px; margin-bottom:8px;
+}
+.entry .meta{font-size:12px; color:var(--muted)}
+.entry .name{font-weight:700}
+
+/* tasks accordion */
+.task{background:var(--card-hi); border:1px solid var(--border); border-radius:14px; margin-bottom:10px; overflow:hidden}
+.task-head{display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer}
+.task-ic{font-size:22px}
+.task-title{flex:1; font-weight:700}
+.task-progress{width:70px; height:8px; background:var(--bg-soft); border-radius:6px; overflow:hidden; flex:none}
+.task-progress>i{display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-soft)); transition:width .3s var(--ease)}
+.task-count{font-size:12px; color:var(--muted); min-width:40px; text-align:center}
+.task-body{display:grid; grid-template-rows:0fr; transition:grid-template-rows .32s var(--ease)}
+.task.open .task-body{grid-template-rows:1fr}
+.task-body-inner{overflow:hidden; min-height:0; padding:0 14px 14px}
+.phase-h{font-size:14px; font-family:'Amiri',serif; color:var(--gold-soft); font-weight:700; margin:18px 0 8px; letter-spacing:.3px}
+.phase-h:first-child{margin-top:4px}
+
+/* tables grid */
+.tables-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px}
+.table-card{
+  background:var(--card-hi); border:1px solid var(--border); border-radius:14px; padding:12px;
+  transition:transform .18s var(--ease), border-color .18s;
+}
+.table-card:hover{transform:translateY(-3px); border-color:var(--gold)}
+.table-card h4{margin:0 0 6px; font-size:14px; font-family:'Amiri',serif; color:var(--gold-soft)}
+.table-card .cap{font-size:11px; color:var(--muted); margin-bottom:8px}
+.table-card ul{list-style:none; padding:0; margin:0; font-size:13px}
+.table-card li{padding:3px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:6px}
+.table-card li:last-child{border-bottom:none}
+.table-card li span.x{cursor:pointer; color:var(--red); flex:none}
+
+/* food vote */
+.vote-opts{display:flex; gap:10px; flex-wrap:wrap}
+.vote-opt{
+  flex:1; min-width:150px; background:var(--card-hi); border:2px solid var(--border);
+  border-radius:14px; padding:16px; text-align:center; cursor:pointer;
+  transition:transform .18s var(--ease), border-color .18s, box-shadow .18s;
+}
+.vote-opt:hover{transform:translateY(-3px)}
+.vote-opt.mine{border-color:var(--gold); box-shadow:0 6px 18px rgba(205,154,58,.22)}
+.vote-opt b{display:block; font-family:'Amiri',serif; font-size:28px; color:var(--gold-soft)}
+
+/* suggestions */
+.sugg{background:var(--card-hi); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px}
+.sugg-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+.vote-btn{
+  background:var(--bg-soft); border:1px solid var(--border); color:var(--gold-soft);
+  border-radius:20px; padding:6px 12px; font-family:inherit; font-size:13px; cursor:pointer; flex:none;
+  transition:transform .15s var(--ease), background .15s;
+}
+.vote-btn:hover{transform:scale(1.05)}
+.vote-btn.voted{background:var(--gold); color:#2a1407; border-color:var(--gold)}
+
+/* accounting */
+.ledger-table{width:100%; border-collapse:collapse; font-size:13px}
+.ledger-table th,.ledger-table td{padding:8px 6px; text-align:right; border-bottom:1px solid var(--border)}
+.ledger-table th{color:var(--muted); font-weight:700}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+.footer-note{font-size:12px; color:var(--muted); text-align:center; margin-top:30px; padding-top:16px; border-top:1px solid var(--border)}
+.empty{color:var(--muted); font-size:13px; text-align:center; padding:18px 0}
+
+.party-chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0 4px}
+.party-chip{
+  background:var(--card-hi); border:1px solid var(--border);
+  border-radius:999px; padding:7px 15px; font-size:12.5px; color:var(--text); font-weight:700;
+  cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+  transition:border-color .18s, transform .18s, color .18s;
+}
+.party-chip:hover{border-color:var(--gold); color:var(--gold-soft); transform:translateY(-2px)}
+
+.creator-tag{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px}
+.creator-tag img{width:34px; height:34px; object-fit:contain; border-radius:50%; border:1px solid var(--gold); background:var(--card-hi)}
+
+/* إيصال */
+.receipt-thumb{width:46px; height:46px; object-fit:cover; border-radius:8px; border:1px solid var(--border); flex:none; cursor:pointer}
+.file-row{display:flex; align-items:center; gap:8px; margin-top:8px}
+.file-row label.filebtn{
+  background:var(--card-hi); border:1px dashed var(--border); border-radius:10px; padding:9px 12px;
+  font-size:12.5px; color:var(--muted); cursor:pointer; margin:0; flex:1; text-align:center;
+}
+.file-row input[type=file]{display:none}
+.hint{font-size:12px; color:var(--muted); margin:2px 0 8px}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" style="display:none">
+  <div class="gate-card">
+    <h2>🔒 منصة تحضير الحفلة</h2>
+    <p>هذه الصفحة خاصة بمجموعتنا فقط. أدخل كلمة السر التي شاركها المنظّم معك.</p>
+    <input type="password" id="gateInput" placeholder="كلمة السر">
+    <button class="btn" onclick="tryGate()">دخول</button>
+    <div class="gate-err" id="gateErr"></div>
+  </div>
+</div>
+
+<div class="syncbar">
+  <span class="dot" id="syncDot"></span>
+  <span id="syncText">جارٍ الاتصال…</span>
+  <span class="idwrap">👤 <input type="text" id="idName" placeholder="الاسم الكامل (Hussam Afour)"></span>
+  <span class="spacer"></span>
+  <span id="adminArea"></span>
+</div>
+
+<div class="wrap">
+
+  <div class="hero" id="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-inner" id="heroInner"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="rsvp">التأكيد والحضور</button>
+    <button class="tab" data-tab="program">برنامج السهرة</button>
+    <button class="tab" data-tab="tasks">توزيع المهام</button>
+    <button class="tab" data-tab="food">الطعام</button>
+    <button class="tab" data-tab="tables">الطاولات</button>
+    <button class="tab" data-tab="money">المحاسبة</button>
+    <button class="tab" data-tab="sugg">الاقتراحات</button>
+  </div>
+
+  <div class="panel active" id="panel-rsvp"></div>
+  <div class="panel" id="panel-program"></div>
+  <div class="panel" id="panel-tasks"></div>
+  <div class="panel" id="panel-food"></div>
+  <div class="panel" id="panel-tables"></div>
+  <div class="panel" id="panel-money"></div>
+  <div class="panel" id="panel-sugg"></div>
+
+  <div class="footer-note">
+    منصة تحضير حفلات — تُستعمل نفس الصفحة لكل مناسبة بتغيير رمز المناسبة في الرابط (?e=اسم-المناسبة).<br>
+    اكتب اسمك الكامل مرة واحدة أعلى الصفحة 👤 حتى يعرف النظام إدخالاتك. كل شخص يحذف إدخاله هو فقط.
+    <div class="creator-tag"><img src="img/mascot-face.png" alt=""><span>صُممت بحب بواسطة حسام 🎉</span></div>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+/* ======================= الإعداد العام ======================= */
+var FIREBASE_DB_URL = "https://barbara-fest-default-rtdb.europe-west1.firebasedatabase.app";
+var params = new URLSearchParams(location.search);
+var EVENT_ID = (params.get('e') || 'silvester-2026').replace(/[^a-zA-Z0-9_\-]/g,'') || 'silvester-2026';
+var REMOTE_BASE = FIREBASE_DB_URL + "/events/" + EVENT_ID + "/state.json";
+var LOCAL_KEY = "hafalat_" + EVENT_ID + "_v1";
+var IDENT_KEY = "hafalat_identity";
+var GATE_KEY = "hafalat_gate_ok_" + EVENT_ID;
+var ADMIN_KEY = "hafalat_admin_ok";
+
+/* ملاحظة أمان: هذه صفحة ثابتة مفتوحة المصدر على GitHub. القيمتان التاليتان
+   مكتوبتان بنص صريح هنا ويمكن لأي زائر رؤيتهما بفتح كود الصفحة.
+   هما حاجز بسيط لمنع العبث العرضي داخل مجموعة موثوقة، وليستا حماية حسابات حقيقية. */
+var GROUP_PASSWORD = "2027";
+var ADMIN_PIN = "Party2027";
+
+function emptyState(){
+  return {
+    meta:null, rsvp:{}, program:{}, tasks:{}, taskSignups:{}, foodVotes:{},
+    dishes:{}, tables:{}, tableAssign:{}, expenses:{}, suggestions:{}, updatedAt:0
+  };
+}
+var state = loadLocal() || emptyState();
+var activeTab = 'rsvp';
+var isAdmin = (localStorage.getItem(ADMIN_KEY) === 'ok');
+var showAdminForm = false;
+var showMetaEdit = false;
+
+/* ======================= إشعار صغير بدل alert ======================= */
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  t.textContent = msg; t.style.opacity = '1'; t.style.transform = 'translate(-50%,0)';
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.style.opacity='0'; t.style.transform='translate(-50%,10px)'; }, 3200);
+}
+/* عدّاد تصاعدي لطيف للأرقام الإحصائية */
+function animateStatNumbers(root){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  (root||document).querySelectorAll('.stat b').forEach(function(el){
+    var txt = el.textContent.trim();
+    if(!/^\d+$/.test(txt)) return;
+    var target = parseInt(txt,10); if(isNaN(target)) return;
+    var startTime = null, dur = 550;
+    function step(ts){
+      if(!startTime) startTime = ts;
+      var p = Math.min(1, (ts-startTime)/dur);
+      var eased = 1 - Math.pow(1-p,3);
+      el.textContent = Math.round(eased*target);
+      if(p<1) requestAnimationFrame(step); else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ======================= بوابة كلمة سر المجموعة ======================= */
+function gateIsOpen(){ return localStorage.getItem(GATE_KEY) === 'ok'; }
+function showGate(){ document.getElementById('gate').style.display='flex'; }
+function hideGate(){ document.getElementById('gate').style.display='none'; }
+function tryGate(){
+  var v = document.getElementById('gateInput').value;
+  if(v === GROUP_PASSWORD){ localStorage.setItem(GATE_KEY,'ok'); hideGate(); render(); sync(); }
+  else { document.getElementById('gateErr').textContent = 'كلمة سر غير صحيحة، حاول مرة أخرى.'; }
+}
+document.getElementById('gateInput').addEventListener('keydown', function(e){ if(e.key==='Enter') tryGate(); });
+if(!gateIsOpen()) showGate();
+
+/* ======================= الاسم الشخصي (بدون حساب) ======================= */
+function getStoredIdentity(){ return (localStorage.getItem(IDENT_KEY)||'').trim(); }
+function keyFor(name){ return 'k_' + String(name).trim().toLowerCase().replace(/\s+/g,'_'); }
+function myIdentity(){ return getStoredIdentity(); }
+function myKeySafe(){ var v = getStoredIdentity(); return v ? keyFor(v) : null; }
+function requireIdentity(){
+  var v = getStoredIdentity();
+  if(!v){
+    toast('يرجى كتابة اسمك في الأعلى 👤 أولاً');
+    var el = document.getElementById('idName'); if(el){ el.focus(); el.style.borderColor='var(--red)'; setTimeout(function(){el.style.borderColor='';},1500); }
+    return null;
+  }
+  return v;
+}
+function canManage(entry){ return isAdmin || (entry && entry.key && myKeySafe() === entry.key); }
+function initIdentityField(){
+  var el = document.getElementById('idName');
+  el.value = getStoredIdentity();
+  function save(){
+    var v = el.value.trim();
+    if(v) localStorage.setItem(IDENT_KEY, v); else localStorage.removeItem(IDENT_KEY);
+    render();
+  }
+  el.addEventListener('change', save);
+  el.addEventListener('blur', save);
+  el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ el.blur(); } });
+}
+initIdentityField();
+
+/* ======================= وضع المنظّم ======================= */
+function renderAdminArea(){
+  var el = document.getElementById('adminArea');
+  if(isAdmin){
+    el.innerHTML = '<span class="admin-badge">👑 وضع المنظّم مفعّل</span> '+
+      '<button onclick="adminLogout()" style="margin-inline-start:6px">خروج</button>';
+    return;
+  }
+  if(showAdminForm){
+    el.innerHTML =
+      '<span class="idwrap"><input type="password" id="adminPinInput" placeholder="رمز المنظّم" style="width:120px">'+
+      '<button onclick="checkAdminPin()">دخول</button>'+
+      '<button onclick="cancelAdminForm()" style="background:none;border:none">✕</button></span>';
+    var inp = document.getElementById('adminPinInput');
+    if(inp){ inp.focus(); inp.addEventListener('keydown', function(e){ if(e.key==='Enter') checkAdminPin(); }); }
+  } else {
+    el.innerHTML = '<button id="adminBtn" onclick="openAdminForm()">👑 دخول كمنظّم</button>';
+  }
+}
+function openAdminForm(){ showAdminForm = true; renderAdminArea(); }
+function cancelAdminForm(){ showAdminForm = false; renderAdminArea(); }
+function checkAdminPin(){
+  var v = document.getElementById('adminPinInput').value;
+  if(v === ADMIN_PIN){ isAdmin = true; showAdminForm = false; localStorage.setItem(ADMIN_KEY,'ok'); renderAdminArea(); render(); toast('تم تفعيل وضع المنظّم'); }
+  else toast('رمز غير صحيح');
+}
+function adminLogout(){ isAdmin = false; localStorage.removeItem(ADMIN_KEY); renderAdminArea(); render(); }
+
+/* ======================= تخزين محلي ======================= */
+function saveLocal(s){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); }catch(e){} }
+function loadLocal(){ try{ var v = localStorage.getItem(LOCAL_KEY); return v? JSON.parse(v): null; }catch(e){ return null; } }
+
+/* ======================= Firebase REST ======================= */
+function fetchRemote(){
+  var ctrl = new AbortController();
+  var t = setTimeout(function(){ctrl.abort();}, 7000);
+  return fetch(REMOTE_BASE, {signal:ctrl.signal}).then(function(r){
+    clearTimeout(t);
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }).then(function(j){
+    if(j === null || j === undefined) return emptyState();
+    var base = emptyState();
+    for(var k in base){ if(j[k] === undefined) j[k] = base[k]; }
+    return j;
+  }).catch(function(e){ clearTimeout(t); return undefined; });
+}
+function pushRemote(s){
+  var ctrl = new AbortController();
+  var t = setTimeout(function(){ctrl.abort();}, 7000);
+  return fetch(REMOTE_BASE, {
+    method:'PUT', signal:ctrl.signal,
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(s)
+  }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error('http '+r.status); return true; })
+    .catch(function(e){ clearTimeout(t); return false; });
+}
+
+var isSyncing = false;
+function setDot(mode){
+  var d = document.getElementById('syncDot'), t = document.getElementById('syncText');
+  if(mode==='ok'){ d.className='dot ok'; t.textContent='متصل ومتزامن'; }
+  else if(mode==='bad'){ d.className='dot bad'; t.textContent='غير متصل — يعمل محلياً فقط على هذا الجهاز'; }
+  else { d.className='dot'; t.textContent='جارٍ الاتصال…'; }
+}
+
+function sync(){
+  if(!gateIsOpen()) return Promise.resolve();
+  if(isSyncing) return Promise.resolve();
+  isSyncing = true;
+  return fetchRemote().then(function(remote){
+    isSyncing = false;
+    if(remote === undefined){ setDot('bad'); return; }
+    state = remote; state.updatedAt = state.updatedAt || Date.now();
+    saveLocal(state); setDot('ok'); render();
+  });
+}
+function manualRefresh(){ setDot(null); sync(); }
+
+function mutate(fn){
+  setDot(null);
+  return fetchRemote().then(function(remote){
+    var base = (remote === undefined) ? state : remote;
+    var next = JSON.parse(JSON.stringify(base));
+    fn(next);
+    next.updatedAt = Date.now();
+    state = next; saveLocal(state); render();
+    return pushRemote(next).then(function(ok){ setDot(ok?'ok':'bad'); });
+  });
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* الأطفال مقسّمون إلى فئتين عند التسجيل: 0-4 سنوات (معفون) و4-18 سنة (يُحسبون) — لا حاجة لتحليل نص */
+function kidsPayers(entity){ return parseInt(entity.kidsPay,10)||0; }
+function kidsCount(entity){ return (parseInt(entity.kidsPay,10)||0) + (parseInt(entity.kidsFree,10)||0); }
+function kidsLabel(entity){
+  var pay = parseInt(entity.kidsPay,10)||0, free = parseInt(entity.kidsFree,10)||0;
+  if(pay===0 && free===0) return '';
+  var parts = [];
+  if(pay>0) parts.push(pay+' طفل (4-18)');
+  if(free>0) parts.push(free+' طفل (0-4، معفى)');
+  return ' + '+parts.join(' + ');
+}
+function familyPayers(r){
+  var total = (parseInt(r.adults,10)||0) + kidsPayers(r);
+  (r.guests||[]).forEach(function(g){ total += (parseInt(g.adults,10)||0) + kidsPayers(g); });
+  return total;
+}
+/* مجموع رؤوس الضيوف (بالغين + أطفال) المرافقين لعائلة معيّنة — لعرضهم ضمن إجمالي الحضور */
+function guestHeads(r){
+  var adults=0, kids=0;
+  (r.guests||[]).forEach(function(g){ adults += (parseInt(g.adults,10)||0); kids += kidsCount(g); });
+  return {adults:adults, kids:kids};
+}
+var guestFormOpen = {};
+function toggleGuestForm(id){ guestFormOpen[id] = !guestFormOpen[id]; renderRSVP(); }
+function addGuest(id){
+  var r = state.rsvp[id]; if(!r || !canManage(r)) return;
+  var familyEl = document.getElementById('gFamily-'+id);
+  var family = familyEl ? familyEl.value.trim() : '';
+  if(!family){ toast('الرجاء كتابة اسم عائلة الضيف'); return; }
+  var adultsEl = document.getElementById('gAdults-'+id);
+  var kidsPayEl = document.getElementById('gKidsPay-'+id);
+  var kidsFreeEl = document.getElementById('gKidsFree-'+id);
+  var adults = adultsEl ? adultsEl.value : '0';
+  var kidsPay = kidsPayEl ? kidsPayEl.value : '0';
+  var kidsFree = kidsFreeEl ? kidsFreeEl.value : '0';
+  guestFormOpen[id] = false;
+  mutate(function(s){
+    var rr = s.rsvp[id]; if(!rr) return;
+    if(!rr.guests) rr.guests = [];
+    rr.guests.push({family:family, adults:adults, kidsPay:kidsPay, kidsFree:kidsFree});
+  });
+}
+function delGuest(id, gi){
+  var r = state.rsvp[id]; if(!r || !canManage(r)) return;
+  mutate(function(s){ var rr=s.rsvp[id]; if(rr && rr.guests) rr.guests.splice(gi,1); });
+}
+
+/* ======================= العرض العام ======================= */
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function render(){
+  if(!gateIsOpen()) return;
+  renderAdminArea();
+  renderHero();
+  renderTabs();
+  if(!state.meta){
+    document.getElementById('panel-rsvp').innerHTML = (isAdmin || showMetaEdit) ? metaSetupForm() :
+      '<div class="card"><div class="empty">بانتظار المنظّم لإعداد معلومات الحفلة…</div></div>';
+    ['program','tasks','food','tables','money','sugg'].forEach(function(t){
+      document.getElementById('panel-'+t).innerHTML = '<div class="card"><div class="empty">بانتظار إعداد الحفلة…</div></div>';
+    });
+    return;
+  }
+  renderRSVP(); renderProgram(); renderTasks(); renderFood(); renderTables(); renderMoney(); renderSuggestions();
+}
+
+function renderTabs(){
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.classList.toggle('active', b.dataset.tab === activeTab);
+  });
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.classList.toggle('active', p.id === 'panel-'+activeTab);
+  });
+}
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b = e.target.closest('.tab'); if(!b) return;
+  activeTab = b.dataset.tab; renderTabs();
+});
+
+/* ---------- الترويسة ومعلومات الحفلة ---------- */
+function adminHintHtml(){
+  if(isAdmin) return '<div class="admin-hint">👑 أنت في وضع المنظّم — <button onclick="adminLogout()">خروج من وضع المنظّم</button></div>';
+  return '<div class="admin-hint">هل أنت المنظّم؟ <button onclick="openAdminForm(); document.getElementById(\'tabs\').scrollIntoView(false);">ادخل برمزك هنا ⬆</button></div>';
+}
+function renderHero(){
+  var h = document.getElementById('heroInner');
+  var greet = '';
+  if(!state.meta){
+    h.innerHTML = greet+'<h1>منصة تحضير الحفلة</h1><p class="muted">'+(isAdmin?'أدخل معلومات المناسبة أدناه لتبدأ.':'بانتظار المنظّم.')+'</p>'+adminHintHtml();
+    return;
+  }
+  var m = state.meta;
+  var html = greet+'<h1>'+esc(m.title)+'</h1><div class="hero-divider">◆</div><div class="chips">';
+  if(m.date) html += '<span class="chip">📅 <b>'+esc(m.date)+'</b></span>';
+  if(m.time) html += '<span class="chip">🕗 <b>'+esc(m.time)+'</b></span>';
+  if(m.location) html += '<span class="chip">📍 <b>'+esc(m.location)+'</b></span>';
+  html += '</div>';
+  if(m.desc) html += '<p class="muted">'+esc(m.desc)+'</p>';
+  html += '<div class="countdown" id="countdown"></div>';
+  html += '<div class="party-chips">'+
+    '<a class="party-chip" href="#" onclick="downloadIcs();return false;">📅 أضف للتقويم</a>'+
+    (m.location? '<a class="party-chip" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m.location)+'">🗺 الموقع على الخريطة</a>' : '')+
+    '<a class="party-chip" target="_blank" rel="noopener" href="'+whatsappShareUrl()+'">📤 شارك عبر واتساب</a>'+
+    '<a class="party-chip" href="#" onclick="copyInviteLink();return false;">🔗 نسخ رابط الدعوة</a>'+
+  '</div>';
+  if(isAdmin){
+    if(showMetaEdit) html += metaEditForm();
+    else html += '<button class="editmeta-btn" onclick="toggleMetaEdit()">تعديل معلومات الحفلة</button>';
+  }
+  html += adminHintHtml();
+  h.innerHTML = html;
+  updateCountdown();
+}
+function downloadIcs(){
+  if(!state.meta || !state.meta.date){ toast('لا يوجد تاريخ محدد بعد'); return; }
+  var d = state.meta.date.replace(/-/g,''), t = (state.meta.time||'20:00').replace(':','')+'00';
+  var ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:'+(state.meta.title||'حفلة')+
+    '\nDTSTART:'+d+'T'+t+'\nLOCATION:'+(state.meta.location||'')+'\nDESCRIPTION:'+(state.meta.desc||'')+
+    '\nEND:VEVENT\nEND:VCALENDAR';
+  var blob = new Blob([ics], {type:'text/calendar'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'حفلة.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function whatsappShareUrl(){
+  var m = state.meta || {};
+  var txt = '🎉 '+(m.title||'دعوة لحفلة')+'\n📅 '+(m.date||'')+' '+(m.time||'')+'\n📍 '+(m.location||'')+'\n\n'+location.href;
+  return 'https://wa.me/?text='+encodeURIComponent(txt);
+}
+function copyInviteLink(){
+  navigator.clipboard && navigator.clipboard.writeText(location.href).then(function(){ toast('تم نسخ الرابط ✅'); }).catch(function(){ toast(location.href); });
+}
+function updateCountdown(){
+  var el = document.getElementById('countdown'); if(!el || !state.meta || !state.meta.date) return;
+  var target = new Date(state.meta.date + 'T' + (state.meta.time||'20:00'));
+  if(isNaN(target.getTime())){ el.textContent=''; return; }
+  var diff = target - new Date();
+  if(diff <= 0){ el.textContent = '🎉 الحفلة الآن أو انتهت!'; return; }
+  var d = Math.floor(diff/86400000), hh = Math.floor((diff%86400000)/3600000), mm = Math.floor((diff%3600000)/60000);
+  el.textContent = 'باقي على الحفلة: ' + d + ' يوم و' + hh + ' ساعة و' + mm + ' دقيقة';
+}
+setInterval(updateCountdown, 30000);
+
+function metaSetupForm(){
+  return '<div class="card"><h3>🎉 إعداد الحفلة (أنت كمنظّم)</h3><p class="muted">هذه أول مرة تُفتح فيها هذه المناسبة («'+esc(EVENT_ID)+'»). عبّئ المعلومات الأساسية ليبدأ الجميع بالتسجيل.</p>'+
+  '<label>عنوان الحفلة</label><input type="text" id="mTitle" placeholder="مثلاً: احتفال رأس السنة 2026">'+
+  '<div class="row2"><div><label>التاريخ</label><input type="text" id="mDate" placeholder="2026-12-31"></div>'+
+  '<div><label>الوقت</label><input type="text" id="mTime" placeholder="20:00"></div></div>'+
+  '<label>المكان</label><input type="text" id="mLoc" placeholder="صالة الكنيسة...">'+
+  '<label>وصف قصير (اختياري)</label><textarea id="mDesc"></textarea>'+
+  '<label>سعة الطاولة الواحدة (الافتراضية، يمكن تغييرها لاحقاً بين 8 و12)</label><input type="number" id="mSeats" min="6" max="14" value="10">'+
+  '<div class="btn-row"><button class="btn" onclick="saveMeta()">حفظ وبدء التحضير</button></div></div>';
+}
+function saveMeta(){
+  var title = document.getElementById('mTitle').value.trim();
+  if(!title){ toast('الرجاء كتابة عنوان للحفلة'); return; }
+  var m = {
+    title: title,
+    date: document.getElementById('mDate').value.trim(),
+    time: document.getElementById('mTime').value.trim(),
+    location: document.getElementById('mLoc').value.trim(),
+    desc: document.getElementById('mDesc').value.trim(),
+    seatsPerTable: parseInt(document.getElementById('mSeats').value,10) || 10
+  };
+  mutate(function(s){ s.meta = m; });
+}
+function toggleMetaEdit(){ showMetaEdit = !showMetaEdit; renderHero(); }
+function metaEditForm(){
+  var m = state.meta;
+  return '<div class="inline-form">'+
+    '<label>عنوان الحفلة</label><input type="text" id="emTitle" value="'+esc(m.title)+'">'+
+    '<div class="row2"><div><label>التاريخ</label><input type="text" id="emDate" value="'+esc(m.date||'')+'"></div>'+
+    '<div><label>الوقت</label><input type="text" id="emTime" value="'+esc(m.time||'')+'"></div></div>'+
+    '<label>المكان</label><input type="text" id="emLoc" value="'+esc(m.location||'')+'">'+
+    '<div class="btn-row"><button class="btn secondary" onclick="saveMetaEdit()">حفظ</button>'+
+    '<button class="btn danger" onclick="toggleMetaEdit()">إلغاء</button></div></div>';
+}
+function saveMetaEdit(){
+  var title = document.getElementById('emTitle').value.trim();
+  if(!title){ toast('الرجاء كتابة عنوان للحفلة'); return; }
+  var date = document.getElementById('emDate').value.trim();
+  var time = document.getElementById('emTime').value.trim();
+  var loc = document.getElementById('emLoc').value.trim();
+  showMetaEdit = false;
+  mutate(function(s){ s.meta.title=title; s.meta.date=date; s.meta.time=time; s.meta.location=loc; });
+}
+
+/* ---------- تبويب الحضور ---------- */
+function renderRSVP(){
+  var ids = Object.keys(state.rsvp);
+  var totalFamilies = ids.length, totalAdults=0, totalKids=0, totalGuests=0;
+  ids.forEach(function(id){
+    var r = state.rsvp[id];
+    totalAdults += (parseInt(r.adults,10)||0);
+    totalKids += kidsCount(r);
+    var gh = guestHeads(r);
+    totalAdults += gh.adults; totalKids += gh.kids; totalGuests += gh.adults + gh.kids;
+  });
+  var html = '<div class="summary-row">'+
+    '<div class="stat"><b>'+totalFamilies+'</b><span>عائلة مؤكدة</span></div>'+
+    '<div class="stat"><b>'+totalAdults+'</b><span>بالغ</span></div>'+
+    '<div class="stat"><b>'+totalKids+'</b><span>طفل</span></div>'+
+    '<div class="stat"><b>'+(totalAdults+totalKids)+'</b><span>المجموع الكلي</span></div>'+
+    (totalGuests>0 ? '<div class="stat"><b>'+totalGuests+'</b><span>منهم ضيوف مرافقون</span></div>' : '')+
+  '</div>';
+
+  html += '<div class="card"><h3>✅ أكّد حضور عائلتك</h3>'+
+    '<div class="hint">📝 اكتب اسمك الكامل (الأول والأخير) في الأعلى 👤 — ويُفضّل بالأحرف الإنجليزية، مثلاً: Hussam Afour</div>'+
+    '<label>اسم العائلة</label><input type="text" id="rFamily" placeholder="مثلاً: عائلة حسام">'+
+    '<label>عدد البالغين</label><input type="number" id="rAdults" min="0" value="2">'+
+    '<div class="row2"><div><label>عدد الأطفال (4 - 18 سنة)</label><input type="number" id="rKidsPay" min="0" value="0"></div>'+
+    '<div><label>عدد الأطفال (0 - 4 سنوات)</label><input type="number" id="rKidsFree" min="0" value="0"></div></div>'+
+    '<div class="hint">👶 الأطفال بعمر 0-4 سنوات معفَون تلقائياً من الدفع في المحاسبة.</div>'+
+    '<label>ملاحظات (حساسية طعام، إلخ)</label><input type="text" id="rNote" placeholder="اختياري">'+
+    '<div class="btn-row"><button class="btn" onclick="addRSVP()">تأكيد الحضور</button></div></div>';
+
+  html += '<div class="card"><h3>قائمة العائلات المؤكدة</h3>'+
+    '<div class="hint">🙋 هل ستأتي رفقة ضيوف ليسوا من أفراد عائلتك؟ أضفهم تحت اسم عائلتك في القائمة أدناه — يُحسبون ضمن المجموع العام لكن يبقون مميّزين بوسم «ضيف».</div>';
+  if(ids.length===0){ html += '<div class="empty">لا أحد أكّد حضوره بعد — كن أول من يسجّل!</div>'; }
+  else{
+    ids.sort(function(a,b){return state.rsvp[a].ts - state.rsvp[b].ts;}).forEach(function(id){
+      var r = state.rsvp[id];
+      html += '<div class="fam-block" style="margin-bottom:10px">';
+      html += '<div class="entry"><div><div class="name">'+esc(r.family)+'</div>'+
+        '<div class="meta">'+ (parseInt(r.adults,10)||0) +' بالغ'+kidsLabel(r)+ (r.note?(' — '+esc(r.note)):'') +'</div></div>'+
+        (canManage(r) ? '<button class="iconbtn" onclick="delRSVP(\''+id+'\')" title="حذف">✕</button>' : '')+
+        '</div>';
+      (r.guests||[]).forEach(function(g,gi){
+        html += '<div class="entry" style="margin-right:20px; background:var(--bg-soft)">'+
+          '<div><div class="name">👥 '+esc(g.family)+' <span class="chip" style="padding:2px 9px; font-size:11px">ضيف</span></div>'+
+          '<div class="meta">'+ (parseInt(g.adults,10)||0) +' بالغ'+kidsLabel(g) +'</div></div>'+
+          (canManage(r) ? '<button class="iconbtn" onclick="delGuest(\''+id+'\','+gi+')" title="حذف الضيف">✕</button>' : '')+
+          '</div>';
+      });
+      if(canManage(r)){
+        if(guestFormOpen[id]){
+          html += '<div class="inline-form" style="margin:6px 0 4px 20px; max-width:300px">'+
+            '<label>اسم عائلة الضيف</label><input type="text" id="gFamily-'+id+'" placeholder="مثلاً: عائلة سامي">'+
+            '<label>عدد البالغين</label><input type="number" id="gAdults-'+id+'" min="0" value="1">'+
+            '<div class="row2"><div><label>أطفال (4-18)</label><input type="number" id="gKidsPay-'+id+'" min="0" value="0"></div>'+
+            '<div><label>أطفال (0-4)</label><input type="number" id="gKidsFree-'+id+'" min="0" value="0"></div></div>'+
+            '<div class="btn-row"><button class="btn secondary" onclick="addGuest(\''+id+'\')">إضافة الضيف</button>'+
+            '<button class="btn danger" onclick="toggleGuestForm(\''+id+'\')">إلغاء</button></div></div>';
+        } else {
+          html += '<button class="editmeta-btn" style="margin:4px 0 4px 20px" onclick="toggleGuestForm(\''+id+'\')">+ إضافة ضيوف مع هذه العائلة</button>';
+        }
+      }
+      html += '</div>';
+    });
+  }
+  html += '</div>';
+  document.getElementById('panel-rsvp').innerHTML = html;
+  animateStatNumbers(document.getElementById('panel-rsvp'));
+}
+function addRSVP(){
+  var name = requireIdentity(); if(!name) return;
+  var family = document.getElementById('rFamily').value.trim();
+  if(!family){ toast('الرجاء كتابة اسم العائلة'); return; }
+  var adults = document.getElementById('rAdults').value;
+  var kidsPay = document.getElementById('rKidsPay').value;
+  var kidsFree = document.getElementById('rKidsFree').value;
+  var note = document.getElementById('rNote').value.trim();
+  var key = keyFor(name);
+  mutate(function(s){ s.rsvp[uid()] = {family:family, adults:adults, kidsPay:kidsPay, kidsFree:kidsFree, note:note, ts:Date.now(), key:key}; });
+}
+function delRSVP(id){ var r = state.rsvp[id]; if(!canManage(r)) return; mutate(function(s){ delete s.rsvp[id]; }); }
+
+/* ---------- تبويب البرنامج (المنظّم فقط يحرّره) ---------- */
+function renderProgram(){
+  var ids = Object.keys(state.program);
+  var html = '';
+  if(isAdmin){
+    html += '<div class="card"><h3>🕗 إضافة فقرة للبرنامج</h3>'+
+      '<div class="row2"><div><label>الوقت</label><input type="text" id="pTime" placeholder="20:30"></div>'+
+      '<div><label>العنوان</label><input type="text" id="pTitle" placeholder="مثلاً: العشاء"></div></div>'+
+      '<label>تفاصيل (اختياري)</label><input type="text" id="pDesc">'+
+      '<div class="btn-row"><button class="btn" onclick="addProgram()">إضافة</button></div></div>';
+  }
+  html += '<div class="card"><h3>برنامج السهرة</h3>';
+  if(ids.length===0){ html += '<div class="empty">لم يُضَف برنامج بعد.</div>'; }
+  else{
+    ids.sort(function(a,b){ return (state.program[a].time||'').localeCompare(state.program[b].time||''); }).forEach(function(id){
+      var p = state.program[id];
+      html += '<div class="entry"><div><div class="name">'+(p.time?('⏱ '+esc(p.time)+' — '):'')+esc(p.title)+'</div>'+
+        (p.desc? '<div class="meta">'+esc(p.desc)+'</div>':'')+'</div>'+
+        (isAdmin ? '<button class="iconbtn" onclick="delProgram(\''+id+'\')">✕</button>' : '')+
+        '</div>';
+    });
+  }
+  html += '</div>';
+  document.getElementById('panel-program').innerHTML = html;
+}
+function addProgram(){
+  if(!isAdmin) return;
+  var title = document.getElementById('pTitle').value.trim();
+  if(!title){ toast('الرجاء كتابة عنوان الفقرة'); return; }
+  var time = document.getElementById('pTime').value.trim();
+  var desc = document.getElementById('pDesc').value.trim();
+  mutate(function(s){ s.program[uid()] = {time:time,title:title,desc:desc}; });
+}
+function delProgram(id){ if(!isAdmin) return; mutate(function(s){ delete s.program[id]; }); }
+
+/* ---------- تبويب المهام ---------- */
+var PHASES = {before:'قبل الحفلة', during:'أثناء السهرة', after:'بعد الحفلة (الختام والتنظيف)'};
+function renderTasks(){
+  var html = '';
+  if(isAdmin){
+    html += '<div class="card"><h3>➕ إضافة مهمة جديدة</h3>'+
+      '<div class="row2"><div><label>عنوان المهمة</label><input type="text" id="tTitle" placeholder="مثلاً: التزيين"></div>'+
+      '<div><label>رمز (إيموجي اختياري)</label><input type="text" id="tIcon" placeholder="🎈"></div></div>'+
+      '<div class="row2"><div><label>عدد الأشخاص المطلوب</label><input type="number" id="tNeed" min="1" value="1"></div>'+
+      '<div><label>المرحلة</label><select id="tPhase"><option value="before">قبل الحفلة</option><option value="during">أثناء السهرة</option><option value="after">بعد الحفلة</option></select></div></div>'+
+      '<label>وصف (اختياري)</label><input type="text" id="tDesc">'+
+      '<div class="btn-row"><button class="btn" onclick="addTask()">إضافة المهمة</button></div></div>';
+  } else {
+    html += '<div class="admin-only-note">سجّل اسمك في أي مهمة تناسبك أدناه. قائمة المهام نفسها يضيفها المنظّم.</div>';
+  }
+
+  var ids = Object.keys(state.tasks);
+  if(ids.length===0){ html += '<div class="card"><div class="empty">لا توجد مهام بعد.</div></div>'; }
+  else{
+    var myk = myKeySafe();
+    ['before','during','after'].forEach(function(phase){
+      var phaseIds = ids.filter(function(id){ return (state.tasks[id].phase||'before')===phase; });
+      if(phaseIds.length===0) return;
+      html += '<div class="phase-h">'+PHASES[phase]+'</div>';
+      phaseIds.forEach(function(id){
+        var t = state.tasks[id];
+        var signed = state.taskSignups[id] || [];
+        var need = parseInt(t.need,10)||1;
+        var pct = Math.min(100, Math.round(100*signed.length/need));
+        html += '<div class="task" id="task-'+id+'">'+
+          '<div class="task-head" onclick="toggleTask(\''+id+'\')">'+
+            '<span class="task-ic">'+esc(t.icon||'📌')+'</span>'+
+            '<span class="task-title">'+esc(t.title)+'</span>'+
+            '<span class="task-progress"><i style="width:'+pct+'%"></i></span>'+
+            '<span class="task-count">'+signed.length+'/'+need+'</span>'+
+          '</div>'+
+          '<div class="task-body"><div class="task-body-inner">'+
+            (t.desc?('<p class="muted">'+esc(t.desc)+'</p>'):'')+
+            signed.map(function(p,i){
+              var mine = isAdmin || (myk && p.key===myk);
+              return '<div class="entry"><span class="name">'+esc(p.name)+'</span>'+(mine?'<button class="iconbtn" onclick="unsignTask(\''+id+'\','+i+')">✕</button>':'')+'</div>';
+            }).join('')+
+            (signed.length < need ?
+              '<div class="row2"><input type="text" id="signName-'+id+'" placeholder="اسمك"><button class="btn secondary" onclick="signTask(\''+id+'\')">سجّل اسمك لهذه المهمة</button></div>'
+              : '<p class="muted">✅ اكتمل عدد المتطوعين لهذه المهمة.</p>')+
+            (isAdmin? '<div class="btn-row"><button class="btn danger" onclick="delTask(\''+id+'\')">حذف المهمة</button></div>':'')+
+          '</div></div></div>';
+      });
+    });
+  }
+  document.getElementById('panel-tasks').innerHTML = html;
+}
+function toggleTask(id){ var el = document.getElementById('task-'+id); if(el) el.classList.toggle('open'); }
+function addTask(){
+  if(!isAdmin) return;
+  var title = document.getElementById('tTitle').value.trim();
+  if(!title){ toast('الرجاء كتابة عنوان المهمة'); return; }
+  var icon = document.getElementById('tIcon').value.trim();
+  var need = parseInt(document.getElementById('tNeed').value,10)||1;
+  var phase = document.getElementById('tPhase').value;
+  var desc = document.getElementById('tDesc').value.trim();
+  mutate(function(s){ s.tasks[uid()] = {title:title,icon:icon,need:need,phase:phase,desc:desc}; });
+}
+function signTask(id){
+  var inp = document.getElementById('signName-'+id);
+  var name = inp.value.trim();
+  if(!name){ toast('الرجاء كتابة اسمك'); return; }
+  if(!getStoredIdentity()){ localStorage.setItem(IDENT_KEY, name); document.getElementById('idName').value = name; }
+  var key = keyFor(name);
+  mutate(function(s){
+    var t = s.tasks[id]; if(!t) return;
+    var arr = s.taskSignups[id] || [];
+    var need = parseInt(t.need,10)||1;
+    if(arr.length >= need){ return; }
+    if(!arr.some(function(p){return p.key===key;})) arr.push({name:name, key:key});
+    s.taskSignups[id] = arr;
+  });
+}
+function unsignTask(id, idx){
+  mutate(function(s){
+    var arr = s.taskSignups[id]; if(!arr || !arr[idx]) return;
+    if(!isAdmin && arr[idx].key !== myKeySafe()) return;
+    arr.splice(idx,1);
+  });
+}
+function delTask(id){ if(!isAdmin) return; mutate(function(s){ delete s.tasks[id]; delete s.taskSignups[id]; }); }
+
+/* ---------- تبويب الطعام ---------- */
+var FOOD_LABELS = {
+  individual:{label:'كل شخص يُحضر طعامه لنفسه', hint:'لا مشاركة — كل عائلة تأكل مما أحضرته فقط'},
+  potluck:{label:'بوفيه مشترك', hint:'كل عائلة تحضر طبقاً يُشارك فيه الجميع'},
+  ordered:{label:'طلب من الخارج', hint:'التكلفة تُضاف لقسم المحاسبة وتُقسّم على الجميع'}
+};
+function renderFood(){
+  var votes = state.foodVotes || {};
+  var counts = {individual:0, potluck:0, ordered:0};
+  var myk = myKeySafe();
+  var myChoice = myk ? (votes[myk]||{}).choice : null;
+  Object.keys(votes).forEach(function(k){ var c=(votes[k]||{}).choice; if(counts[c]!==undefined) counts[c]++; });
+  var html = '<div class="card"><h3>🍽 كيف سيكون الطعام؟</h3><p class="muted">صوّت ليختار الأغلبية — 3 احتمالات ممكنة.</p>'+
+    '<div class="vote-opts">'+
+      ['individual','potluck','ordered'].map(function(c){
+        return '<div class="vote-opt '+c+' '+(myChoice===c?'mine':'')+'" onclick="voteFood(\''+c+'\')"><b>'+counts[c]+'</b>'+FOOD_LABELS[c].label+'<br><span class="muted" style="font-size:11px">'+FOOD_LABELS[c].hint+'</span></div>';
+      }).join('')+
+    '</div></div>';
+
+  html += '<div class="card"><h3>🥘 ماذا ستُحضرينه للبوفيه المشترك؟</h3><p class="muted">هذا القسم فقط لمن اختار «بوفيه مشترك» — اكتب طبقك حتى نتجنّب تكرار نفس الطبق.</p>'+
+    '<div class="row2"><input type="text" id="dFamily" placeholder="اسم العائلة"><input type="text" id="dDish" placeholder="الطبق"></div>'+
+    '<div class="btn-row"><button class="btn secondary" onclick="addDish()">إضافة</button></div>';
+  var dishIds = Object.keys(state.dishes);
+  if(dishIds.length===0){ html += '<div class="empty">لا توجد أطباق مسجّلة بعد.</div>'; }
+  else{
+    dishIds.forEach(function(id){
+      var d = state.dishes[id];
+      html += '<div class="entry"><span><span class="name">'+esc(d.family)+'</span> — '+esc(d.dish)+'</span>'+
+        (canManage(d)?'<button class="iconbtn" onclick="delDish(\''+id+'\')">✕</button>':'')+'</div>';
+    });
+  }
+  html += '</div>';
+  document.getElementById('panel-food').innerHTML = html;
+}
+function voteFood(choice){
+  var name = requireIdentity(); if(!name) return;
+  var key = keyFor(name);
+  mutate(function(s){ s.foodVotes[key] = {name:name, choice:choice}; });
+}
+function addDish(){
+  var name = requireIdentity(); if(!name) return;
+  var family = document.getElementById('dFamily').value.trim();
+  var dish = document.getElementById('dDish').value.trim();
+  if(!family || !dish){ toast('الرجاء كتابة اسم العائلة والطبق'); return; }
+  var key = keyFor(name);
+  mutate(function(s){ s.dishes[uid()] = {family:family, dish:dish, key:key}; });
+}
+function delDish(id){ var d=state.dishes[id]; if(!canManage(d)) return; mutate(function(s){ delete s.dishes[id]; }); }
+
+/* ---------- تبويب الطاولات ---------- */
+function renderTables(){
+  var ids = Object.keys(state.tables);
+  var html = '';
+  if(isAdmin){
+    html += '<div class="card"><h3>➕ إضافة طاولة</h3>'+
+      '<div class="row2"><div><label>اسم/رقم الطاولة</label><input type="text" id="tbLabel" placeholder="طاولة 1"></div>'+
+      '<div><label>السعة</label><input type="number" id="tbCap" min="6" max="14" value="'+(state.meta.seatsPerTable||10)+'"></div></div>'+
+      '<div class="hint">✅ ليست بالضرورة 10 بالضبط — بين 8 و12 شخصاً مقبول، والعدد المثالي 10.</div>'+
+      '<div class="btn-row"><button class="btn" onclick="addTable()">إضافة طاولة</button></div></div>';
+  }
+
+  if(ids.length===0){ html += '<div class="card"><div class="empty">لا توجد طاولات بعد — بانتظار المنظّم لإضافتها.</div></div>'; }
+  else{
+    var rsvpFamilies = Object.keys(state.rsvp).map(function(id){ return state.rsvp[id].family; });
+    html += '<div class="card"><h3>🪑 اختر طاولة لعائلتك</h3>';
+    if(rsvpFamilies.length===0){ html += '<p class="muted">أكّد حضور عائلتك أولاً من تبويب «التأكيد والحضور».</p>'; }
+    else{
+      html += '<div class="row2"><select id="asgFamily"><option value="">اختر عائلتك</option>'+
+        rsvpFamilies.map(function(f){return '<option value="'+esc(f)+'">'+esc(f)+'</option>';}).join('')+
+        '</select><select id="asgTable"><option value="">اختر الطاولة</option>'+
+        ids.map(function(id){return '<option value="'+id+'">'+esc(state.tables[id].label)+'</option>';}).join('')+
+        '</select></div><div class="btn-row"><button class="btn secondary" onclick="assignTable()">تعيين</button></div>';
+    }
+    html += '</div>';
+
+    html += '<div class="tables-grid">';
+    ids.forEach(function(id){
+      var t = state.tables[id];
+      var members = state.tableAssign[id] || [];
+      html += '<div class="table-card"><h4>'+esc(t.label)+'</h4>'+
+        '<div class="cap">'+members.length+' / '+t.capacity+' مقعد</div><ul>'+
+        members.map(function(m,i){
+          var mine = canManage(m);
+          return '<li><span>'+esc(m.family)+'</span>'+(mine?'<span class="x" onclick="unassignTable(\''+id+'\','+i+')">✕</span>':'')+'</li>';
+        }).join('')+
+        '</ul>'+(isAdmin?'<div class="btn-row"><button class="iconbtn" onclick="delTable(\''+id+'\')">✕</button></div>':'')+'</div>';
+    });
+    html += '</div>';
+  }
+  document.getElementById('panel-tables').innerHTML = html;
+}
+function addTable(){
+  if(!isAdmin) return;
+  var label = document.getElementById('tbLabel').value.trim();
+  if(!label){ toast('الرجاء كتابة اسم الطاولة'); return; }
+  var cap = parseInt(document.getElementById('tbCap').value,10) || (state.meta.seatsPerTable||10);
+  mutate(function(s){ s.tables[uid()] = {label:label, capacity:cap}; });
+}
+function delTable(id){ if(!isAdmin) return; mutate(function(s){ delete s.tables[id]; delete s.tableAssign[id]; }); }
+function assignTable(){
+  var name = requireIdentity(); if(!name) return;
+  var family = document.getElementById('asgFamily').value;
+  var tableId = document.getElementById('asgTable').value;
+  if(!family || !tableId){ toast('اختر عائلتك والطاولة'); return; }
+  var key = keyFor(name);
+  mutate(function(s){
+    var t = s.tables[tableId]; if(!t) return;
+    Object.keys(s.tableAssign).forEach(function(tid){
+      s.tableAssign[tid] = (s.tableAssign[tid]||[]).filter(function(m){return m.family!==family;});
+    });
+    var arr = s.tableAssign[tableId] || [];
+    if(arr.length >= t.capacity){ toast('هذه الطاولة ممتلئة'); return; }
+    arr.push({family:family, key:key});
+    s.tableAssign[tableId] = arr;
+  });
+}
+function unassignTable(tableId, idx){
+  mutate(function(s){
+    var arr = s.tableAssign[tableId]; if(!arr || !arr[idx]) return;
+    if(!isAdmin && arr[idx].key !== myKeySafe()) return;
+    arr.splice(idx,1);
+  });
+}
+
+/* ---------- تبويب المحاسبة ---------- */
+function compressImageToDataUrl(file, maxW, quality){
+  return new Promise(function(resolve){
+    try{
+      var reader = new FileReader();
+      reader.onload = function(e){
+        var img = new Image();
+        img.onload = function(){
+          var scale = Math.min(1, maxW/img.width);
+          var w = Math.max(1, Math.round(img.width*scale)), h = Math.max(1, Math.round(img.height*scale));
+          var canvas = document.createElement('canvas'); canvas.width=w; canvas.height=h;
+          var ctx = canvas.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+          try{ resolve(canvas.toDataURL('image/jpeg', quality)); }catch(err){ resolve(null); }
+        };
+        img.onerror = function(){ resolve(null); };
+        img.src = e.target.result;
+      };
+      reader.onerror = function(){ resolve(null); };
+      reader.readAsDataURL(file);
+    }catch(e){ resolve(null); }
+  });
+}
+function renderMoney(){
+  var expIds = Object.keys(state.expenses);
+  var total = 0; expIds.forEach(function(id){ total += (parseFloat(state.expenses[id].amount)||0); });
+
+  var rsvpIds = Object.keys(state.rsvp);
+  var totalPayers = 0; rsvpIds.forEach(function(id){ totalPayers += familyPayers(state.rsvp[id]); });
+  var perPerson = totalPayers>0 ? (total/totalPayers) : 0;
+
+  var html = '<div class="summary-row">'+
+    '<div class="stat"><b>'+total.toFixed(2)+' €</b><span>إجمالي المصاريف</span></div>'+
+    '<div class="stat"><b>'+perPerson.toFixed(2)+' €</b><span>نصيب الفرد الواحد الآن</span></div>'+
+    '<div class="stat"><b>'+totalPayers+'</b><span>عدد من يُحسب عليهم (الأطفال دون 3 سنوات مستثنون)</span></div>'+
+  '</div>';
+
+  var famNames = []; rsvpIds.forEach(function(id){ var f=state.rsvp[id].family; if(f && famNames.indexOf(f)===-1) famNames.push(f); });
+
+  html += '<div class="card"><h3>➕ تسجيل مصروف اشتريته فعلاً</h3>'+
+    '<datalist id="famList">'+famNames.map(function(f){return '<option value="'+esc(f)+'">';}).join('')+'</datalist>'+
+    '<div class="row2"><input type="text" id="eName" list="famList" placeholder="اسم عائلتك (من القائمة أو اكتبه)"><input type="number" id="eAmount" placeholder="المبلغ (€)" step="0.01"></div>'+
+    '<label>ماذا اشتريت؟</label><input type="text" id="eDesc" placeholder="مثلاً: مشتريات التزيين">'+
+    '<div class="file-row"><label class="filebtn" for="eReceipt">📎 إرفاق صورة الفاتورة (اختياري)</label><input type="file" id="eReceipt" accept="image/*"></div>'+
+    '<div class="btn-row"><button class="btn" onclick="addExpense()">تسجيل المصروف</button></div></div>';
+
+  html += '<div class="card"><h3>قائمة المصاريف</h3>';
+  if(expIds.length===0){ html += '<div class="empty">لا توجد مصاريف مسجّلة بعد.</div>'; }
+  else{
+    expIds.sort(function(a,b){return state.expenses[a].ts-state.expenses[b].ts;}).forEach(function(id){
+      var e = state.expenses[id];
+      html += '<div class="entry">'+
+        (e.receipt?('<img class="receipt-thumb" src="'+e.receipt+'" onclick="window.open(this.src)" title="اضغط لتكبير الفاتورة">'):'')+
+        '<div style="flex:1"><div class="name">'+esc(e.name)+' — '+(parseFloat(e.amount)||0).toFixed(2)+' €</div>'+
+        (e.desc?('<div class="meta">'+esc(e.desc)+'</div>'):'')+'</div>'+
+        (canManage(e)?'<button class="iconbtn" onclick="delExpense(\''+id+'\')">✕</button>':'')+'</div>';
+    });
+  }
+  html += '</div>';
+
+  html += '<div class="card"><h3>🧮 كشف الحساب لكل عائلة</h3><p class="muted">نصيب العائلة = (البالغون + الأطفال من 3 سنوات فأكثر) × نصيب الفرد الواحد، ويُعاد احتسابه تلقائياً كل مرة يدخل فيها أحد مصروفاً جديداً أو يؤكد حضوره. المطابقة تتم باسم العائلة — تأكد من كتابة الاسم نفسه في التأكيد والمحاسبة.</p>';
+  if(rsvpIds.length===0){ html += '<div class="empty">لا توجد عائلات مؤكدة بعد.</div>'; }
+  else{
+    html += '<table class="ledger-table"><tr><th>العائلة</th><th>دفعت</th><th>نصيبها</th><th>الفرق</th></tr>';
+    rsvpIds.forEach(function(id){
+      var r = state.rsvp[id];
+      var paid = 0;
+      expIds.forEach(function(eid){ if(state.expenses[eid].name.trim().toLowerCase()===r.family.trim().toLowerCase()) paid += (parseFloat(state.expenses[eid].amount)||0); });
+      var share = familyPayers(r) * perPerson;
+      var diff = paid - share;
+      html += '<tr><td>'+esc(r.family)+'</td><td>'+paid.toFixed(2)+' €</td><td>'+share.toFixed(2)+' €</td>'+
+        '<td class="'+(diff>=0?'pos':'neg')+'">'+(diff>=0?'+':'')+diff.toFixed(2)+' €</td></tr>';
+    });
+    html += '</table>';
+  }
+  html += '</div>';
+  document.getElementById('panel-money').innerHTML = html;
+  animateStatNumbers(document.getElementById('panel-money'));
+}
+function addExpense(){
+  var name2 = requireIdentity(); if(!name2) return;
+  var name = document.getElementById('eName').value.trim();
+  var amount = parseFloat(document.getElementById('eAmount').value);
+  if(!name || !amount){ toast('الرجاء كتابة اسم العائلة والمبلغ'); return; }
+  var desc = document.getElementById('eDesc').value.trim();
+  var key = keyFor(name2);
+  var fileInput = document.getElementById('eReceipt');
+  var file = fileInput && fileInput.files && fileInput.files[0];
+  function save(receiptData){
+    mutate(function(s){ s.expenses[uid()] = {name:name, amount:amount, desc:desc, receipt:receiptData||null, ts:Date.now(), key:key}; });
+  }
+  if(file){ toast('جارٍ ضغط الصورة وتسجيل المصروف…'); compressImageToDataUrl(file, 640, 0.6).then(save); }
+  else save(null);
+}
+function delExpense(id){ var e=state.expenses[id]; if(!canManage(e)) return; mutate(function(s){ delete s.expenses[id]; }); }
+
+/* ---------- تبويب الاقتراحات ---------- */
+function renderSuggestions(){
+  var ids = Object.keys(state.suggestions);
+  var html = '<div class="card"><h3>💡 أضف اقتراحك</h3>'+
+    '<label>اقتراحك أو ملاحظتك</label><textarea id="sText" placeholder="مثلاً: ممكن نحجز دي جي صغير للسهرة؟"></textarea>'+
+    '<div class="btn-row"><button class="btn" onclick="addSugg()">إرسال الاقتراح</button></div></div>';
+
+  html += '<div class="card"><h3>الاقتراحات</h3>';
+  if(ids.length===0){ html += '<div class="empty">لا توجد اقتراحات بعد.</div>'; }
+  else{
+    var myk = myKeySafe();
+    ids.sort(function(a,b){
+      var va = Object.keys(state.suggestions[a].votes||{}).length, vb = Object.keys(state.suggestions[b].votes||{}).length;
+      return vb - va;
+    }).forEach(function(id){
+      var sgg = state.suggestions[id];
+      var voteCount = Object.keys(sgg.votes||{}).length;
+      var voted = myk && !!(sgg.votes||{})[myk];
+      html += '<div class="sugg"><div class="sugg-top"><div><div class="name">'+esc(sgg.name||'مشارك')+'</div>'+
+        '<p style="margin:4px 0 0">'+esc(sgg.text)+'</p></div>'+
+        '<button class="vote-btn '+(voted?'voted':'')+'" onclick="voteSugg(\''+id+'\')">👍 '+voteCount+'</button></div>'+
+        (canManage(sgg)?'<div class="btn-row"><button class="iconbtn" onclick="delSugg(\''+id+'\')">✕</button></div>':'')+
+        '</div>';
+    });
+  }
+  html += '</div>';
+  document.getElementById('panel-sugg').innerHTML = html;
+}
+function addSugg(){
+  var name = requireIdentity(); if(!name) return;
+  var text = document.getElementById('sText').value.trim();
+  if(!text){ toast('الرجاء كتابة الاقتراح'); return; }
+  var key = keyFor(name);
+  mutate(function(s){ s.suggestions[uid()] = {name:name, text:text, votes:{}, ts:Date.now(), key:key}; });
+}
+function voteSugg(id){
+  var name = requireIdentity(); if(!name) return;
+  var key = keyFor(name);
+  mutate(function(s){
+    var sgg = s.suggestions[id]; if(!sgg) return;
+    sgg.votes = sgg.votes || {};
+    if(sgg.votes[key]) delete sgg.votes[key]; else sgg.votes[key] = true;
+  });
+}
+function delSugg(id){ var sgg=state.suggestions[id]; if(!canManage(sgg)) return; mutate(function(s){ delete s.suggestions[id]; }); }
+
+/* ======================= بدء التشغيل ======================= */
+render();
+if(gateIsOpen()) sync();
+setInterval(function(){ if(document.visibilityState==='visible' && gateIsOpen()) sync(); }, 8000);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && gateIsOpen()) sync(); });
+</script>
+</body>
+</html>
