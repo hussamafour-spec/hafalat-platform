@@ -1075,6 +1075,16 @@ function addDish(){
 function delDish(id){ var d=state.dishes[id]; if(!canManage(d)) return; mutate(function(s){ delete s.dishes[id]; }); }
 
 /* ---------- تبويب الطاولات ---------- */
+/* عدد المقاعد الفعلي الذي تشغله عائلة على طاولة = أفرادها + كل ضيوفها (بالغين وأطفالاً) */
+function familySeatCount(r){
+  var n = (parseInt(r.adults,10)||0) + kidsCount(r);
+  (r.guests||[]).forEach(function(g){ n += (parseInt(g.adults,10)||0) + kidsCount(g); });
+  return n;
+}
+function familySeatCountByName(rsvpDict, family){
+  var rid = Object.keys(rsvpDict).find(function(id){ return rsvpDict[id].family===family; });
+  return rid ? familySeatCount(rsvpDict[rid]) : 1;
+}
 function renderTables(){
   var ids = Object.keys(state.tables);
   var html = '';
@@ -1104,11 +1114,13 @@ function renderTables(){
     ids.forEach(function(id){
       var t = state.tables[id];
       var members = state.tableAssign[id] || [];
+      var usedSeats = members.reduce(function(sum,m){ return sum + familySeatCountByName(state.rsvp, m.family); }, 0);
       html += '<div class="table-card"><h4>'+esc(t.label)+'</h4>'+
-        '<div class="cap">'+members.length+' / '+t.capacity+' مقعد</div><ul>'+
+        '<div class="cap">'+usedSeats+' / '+t.capacity+' مقعد</div><ul>'+
         members.map(function(m,i){
           var mine = canManage(m);
-          return '<li><span>'+esc(m.family)+'</span>'+(mine?'<span class="x" onclick="unassignTable(\''+id+'\','+i+')">✕</span>':'')+'</li>';
+          var n = familySeatCountByName(state.rsvp, m.family);
+          return '<li><span>'+esc(m.family)+' <span class="muted" style="font-size:11px">('+n+')</span></span>'+(mine?'<span class="x" onclick="unassignTable(\''+id+'\','+i+')">✕</span>':'')+'</li>';
         }).join('')+
         '</ul>'+(isAdmin?'<div class="btn-row"><button class="iconbtn" onclick="delTable(\''+id+'\')">✕</button></div>':'')+'</div>';
     });
@@ -1136,7 +1148,9 @@ function assignTable(){
       s.tableAssign[tid] = (s.tableAssign[tid]||[]).filter(function(m){return m.family!==family;});
     });
     var arr = s.tableAssign[tableId] || [];
-    if(arr.length >= t.capacity){ toast('هذه الطاولة ممتلئة'); return; }
+    var usedSeats = arr.reduce(function(sum,m){ return sum + familySeatCountByName(s.rsvp, m.family); }, 0);
+    var mySeats = familySeatCountByName(s.rsvp, family);
+    if(usedSeats + mySeats > t.capacity){ toast('هذه الطاولة لا تتسع لعدد أفراد عائلتكم مع الضيوف ('+mySeats+' مقعداً)'); return; }
     arr.push({family:family, key:key});
     s.tableAssign[tableId] = arr;
   });
