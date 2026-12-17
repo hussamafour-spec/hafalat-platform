@@ -940,6 +940,7 @@ function delProgram(id){ if(!isAdmin) return; mutate(function(s){ delete s.progr
 
 /* ---------- تبويب المهام ---------- */
 var PHASES = {before:'قبل الحفلة', during:'أثناء السهرة', after:'بعد الحفلة (الختام والتنظيف)'};
+var taskOpen = {};
 function renderTasks(){
   var html = '';
   if(isAdmin){
@@ -967,7 +968,7 @@ function renderTasks(){
         var signed = state.taskSignups[id] || [];
         var need = parseInt(t.need,10)||1;
         var pct = Math.min(100, Math.round(100*signed.length/need));
-        html += '<div class="task" id="task-'+id+'">'+
+        html += '<div class="task'+(taskOpen[id]?' open':'')+'" id="task-'+id+'">'+
           '<div class="task-head" onclick="toggleTask(\''+id+'\')">'+
             '<span class="task-ic">'+esc(t.icon||'📌')+'</span>'+
             '<span class="task-title">'+esc(t.title)+'</span>'+
@@ -1000,7 +1001,7 @@ function renderTasks(){
   }
   document.getElementById('panel-tasks').innerHTML = html;
 }
-function toggleTask(id){ var el = document.getElementById('task-'+id); if(el) el.classList.toggle('open'); }
+function toggleTask(id){ taskOpen[id] = !taskOpen[id]; renderTasks(); }
 function addTask(){
   if(!isAdmin) return;
   var title = document.getElementById('tTitle').value.trim();
