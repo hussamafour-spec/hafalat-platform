@@ -1122,7 +1122,7 @@ function renderTables(){
           var n = familySeatCountByName(state.rsvp, m.family);
           return '<li><span>'+esc(m.family)+' <span class="muted" style="font-size:11px">('+n+')</span></span>'+(mine?'<span class="x" onclick="unassignTable(\''+id+'\','+i+')">✕</span>':'')+'</li>';
         }).join('')+
-        '</ul>'+(isAdmin?'<div class="btn-row"><button class="iconbtn" onclick="delTable(\''+id+'\')">✕</button></div>':'')+'</div>';
+        '</ul>'+(isAdmin?('<div class="btn-row"><input type="number" min="1" max="30" value="'+t.capacity+'" id="capEdit-'+id+'" style="width:56px;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:4px 6px" title="تعديل السعة"><button class="iconbtn" onclick="editTableCap(\''+id+'\')" title="حفظ السعة الجديدة">💾</button><button class="iconbtn" onclick="delTable(\''+id+'\')" title="حذف الطاولة">✕</button></div>'):'')+'</div>';
     });
     html += '</div>';
   }
@@ -1136,6 +1136,18 @@ function addTable(){
   mutate(function(s){ s.tables[uid()] = {label:label, capacity:cap}; });
 }
 function delTable(id){ if(!isAdmin) return; mutate(function(s){ delete s.tables[id]; delete s.tableAssign[id]; }); }
+function editTableCap(id){
+  if(!isAdmin) return;
+  var el = document.getElementById('capEdit-'+id);
+  var cap = parseInt(el && el.value,10);
+  if(!cap || cap<1){ toast('أدخل رقماً صحيحاً للسعة'); return; }
+  mutate(function(s){
+    var t = s.tables[id]; if(!t) return;
+    var used = (s.tableAssign[id]||[]).reduce(function(sum,m){ return sum + familySeatCountByName(s.rsvp, m.family); }, 0);
+    if(cap < used){ toast('لا يمكن تصغير السعة إلى أقل من المقاعد المحجوزة حالياً ('+used+')'); return; }
+    t.capacity = cap;
+  });
+}
 function assignTable(){
   var name = requireIdentity(); if(!name) return;
   var family = document.getElementById('asgFamily').value;
