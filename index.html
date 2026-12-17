@@ -983,7 +983,17 @@ function renderTasks(){
             (signed.length < need ?
               '<div class="row2"><input type="text" id="signName-'+id+'" placeholder="اسمك"><button class="btn secondary" onclick="signTask(\''+id+'\')">سجّل اسمك لهذه المهمة</button></div>'
               : '<p class="muted">✅ اكتمل عدد المتطوعين لهذه المهمة.</p>')+
-            (isAdmin? '<div class="btn-row"><button class="btn danger" onclick="delTask(\''+id+'\')">حذف المهمة</button></div>':'')+
+            (isAdmin? (
+              '<div class="row2"><div><label>عنوان المهمة</label><input type="text" id="tEditTitle-'+id+'" value="'+esc(t.title)+'"></div>'+
+              '<div><label>رمز (إيموجي)</label><input type="text" id="tEditIcon-'+id+'" value="'+esc(t.icon||'')+'"></div></div>'+
+              '<div class="row2"><div><label>عدد الأشخاص المطلوب</label><input type="number" id="tEditNeed-'+id+'" min="1" value="'+need+'"></div>'+
+              '<div><label>المرحلة</label><select id="tEditPhase-'+id+'">'+
+                ['before','during','after'].map(function(p){ return '<option value="'+p+'"'+(p===(t.phase||'before')?' selected':'')+'>'+PHASES[p]+'</option>'; }).join('')+
+              '</select></div></div>'+
+              '<label>وصف</label><input type="text" id="tEditDesc-'+id+'" value="'+esc(t.desc||'')+'">'+
+              '<div class="btn-row"><button class="btn" onclick="editTask(\''+id+'\')">💾 حفظ التعديلات</button>'+
+              '<button class="btn danger" onclick="delTask(\''+id+'\')">حذف المهمة</button></div>'
+            ):'')+
           '</div></div></div>';
       });
     });
@@ -1024,6 +1034,21 @@ function unsignTask(id, idx){
   });
 }
 function delTask(id){ if(!isAdmin) return; mutate(function(s){ delete s.tasks[id]; delete s.taskSignups[id]; }); }
+function editTask(id){
+  if(!isAdmin) return;
+  var titleEl = document.getElementById('tEditTitle-'+id);
+  var title = titleEl ? titleEl.value.trim() : '';
+  if(!title){ toast('الرجاء كتابة عنوان المهمة'); return; }
+  var icon = document.getElementById('tEditIcon-'+id).value.trim();
+  var need = parseInt(document.getElementById('tEditNeed-'+id).value,10)||1;
+  var phase = document.getElementById('tEditPhase-'+id).value;
+  var desc = document.getElementById('tEditDesc-'+id).value.trim();
+  mutate(function(s){
+    var t = s.tasks[id]; if(!t) return;
+    t.title = title; t.icon = icon; t.need = need; t.phase = phase; t.desc = desc;
+  });
+  toast('تم حفظ التعديلات');
+}
 
 /* ---------- تبويب الطعام ---------- */
 var FOOD_LABELS = {
