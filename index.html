@@ -895,6 +895,15 @@ function addRSVP(){
 function delRSVP(id){ var r = state.rsvp[id]; if(!canManage(r)) return; mutate(function(s){ delete s.rsvp[id]; }); }
 
 /* ---------- تبويب البرنامج (المنظّم فقط يحرّره) ---------- */
+/* السهرة تبدأ مساءً وتمتد أحياناً بعد منتصف الليل: نرتّب الساعات 00:00–05:59 كأنها
+   استمرار لنفس السهرة (بإضافة 24 ساعة) بدل اعتبارها "أول" اليوم أبجدياً */
+function progTimeKey(t){
+  var m = /^(\d{1,2}):(\d{2})$/.exec((t||'').trim());
+  if(!m) return 1e9;
+  var mins = (+m[1])*60 + (+m[2]);
+  if(+m[1] < 6) mins += 24*60;
+  return mins;
+}
 function renderProgram(){
   var ids = Object.keys(state.program);
   var html = '';
@@ -908,7 +917,7 @@ function renderProgram(){
   html += '<div class="card"><h3>برنامج السهرة</h3>';
   if(ids.length===0){ html += '<div class="empty">لم يُضَف برنامج بعد.</div>'; }
   else{
-    ids.sort(function(a,b){ return (state.program[a].time||'').localeCompare(state.program[b].time||''); }).forEach(function(id){
+    ids.sort(function(a,b){ return progTimeKey(state.program[a].time) - progTimeKey(state.program[b].time); }).forEach(function(id){
       var p = state.program[id];
       html += '<div class="entry"><div><div class="name">'+(p.time?('⏱ '+esc(p.time)+' — '):'')+esc(p.title)+'</div>'+
         (p.desc? '<div class="meta">'+esc(p.desc)+'</div>':'')+'</div>'+
@@ -1209,7 +1218,14 @@ function renderMoney(){
       expIds.forEach(function(eid){ if(state.expenses[eid].name.trim().toLowerCase()===r.family.trim().toLowerCase()) paid += (parseFloat(state.expenses[eid].amount)||0); });
       var share = familyPayers(r) * perPerson;
       var diff = paid - share;
-      html += '<tr><td>'+esc(r.family)+'</td><td>'+paid.toFixed(2)+' €</td><td>'+share.toFixed(2)+' €</td>'+
+      var ownHeads = (parseInt(r.adults,10)||0) + kidsPayers(r);
+      var guestLines = (r.guests||[]).map(function(g){
+        var gh = (parseInt(g.adults,10)||0) + kidsPayers(g);
+        return gh>0 ? ('👥 '+esc(g.family)+': '+gh+' × '+perPerson.toFixed(2)+' = '+(gh*perPerson).toFixed(2)+' €') : '';
+      }).filter(Boolean);
+      var breakdown = guestLines.length ?
+        ('<div class="meta">عائلتكم: '+ownHeads+' × '+perPerson.toFixed(2)+' = '+(ownHeads*perPerson).toFixed(2)+' €<br>'+guestLines.join('<br>')+'</div>') : '';
+      html += '<tr><td>'+esc(r.family)+breakdown+'</td><td>'+paid.toFixed(2)+' €</td><td>'+share.toFixed(2)+' €</td>'+
         '<td class="'+(diff>=0?'pos':'neg')+'">'+(diff>=0?'+':'')+diff.toFixed(2)+' €</td></tr>';
     });
     html += '</table>';
