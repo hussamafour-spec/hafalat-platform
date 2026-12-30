@@ -297,6 +297,9 @@ textarea{min-height:70px; resize:vertical}
 
 /* إيصال */
 .receipt-thumb{width:46px; height:46px; object-fit:cover; border-radius:8px; border:1px solid var(--border); flex:none; cursor:pointer}
+.receipt-lightbox{position:fixed; inset:0; z-index:400; background:rgba(10,2,8,.92); display:none; align-items:center; justify-content:center; padding:24px; cursor:zoom-out}
+.receipt-lightbox.open{display:flex}
+.receipt-lightbox img{max-width:92vw; max-height:92vh; border-radius:12px; box-shadow:var(--shadow); border:1px solid var(--border)}
 .file-row{display:flex; align-items:center; gap:8px; margin-top:8px}
 .file-row label.filebtn{
   background:var(--card-hi); border:1px dashed var(--border); border-radius:10px; padding:9px 12px;
@@ -350,6 +353,10 @@ textarea{min-height:70px; resize:vertical}
     <button class="btn" onclick="tryGate()">دخول</button>
     <div class="gate-err" id="gateErr"></div>
   </div>
+</div>
+
+<div class="receipt-lightbox" id="receiptLightbox" onclick="closeReceipt()">
+  <img id="receiptLightboxImg" src="" alt="صورة الفاتورة">
 </div>
 
 <div class="syncbar">
@@ -1214,6 +1221,20 @@ function unassignTable(tableId, idx){
 }
 
 /* ---------- تبويب المحاسبة ---------- */
+/* فتح صورة الفاتورة (data: URL) بنافذة متصفح جديدة (window.open) يمنعه المتصفح
+   الحديث للروابط من نوع data: فيظهر للمستخدم تبويب/صفحة سوداء فارغة. نعرضها بدل
+   ذلك داخل نافذة منبثقة (lightbox) ضمن نفس الصفحة. */
+function showReceipt(src){
+  var box = document.getElementById('receiptLightbox');
+  var img = document.getElementById('receiptLightboxImg');
+  if(!box || !img) return;
+  img.src = src;
+  box.classList.add('open');
+}
+function closeReceipt(){
+  var box = document.getElementById('receiptLightbox');
+  if(box) box.classList.remove('open');
+}
 function compressImageToDataUrl(file, maxW, quality){
   return new Promise(function(resolve){
     try{
@@ -1264,7 +1285,7 @@ function renderMoney(){
     expIds.sort(function(a,b){return state.expenses[a].ts-state.expenses[b].ts;}).forEach(function(id){
       var e = state.expenses[id];
       html += '<div class="entry">'+
-        (e.receipt?('<img class="receipt-thumb" src="'+e.receipt+'" onclick="window.open(this.src)" title="اضغط لتكبير الفاتورة">'):'')+
+        (e.receipt?('<img class="receipt-thumb" src="'+e.receipt+'" onclick="showReceipt(this.src)" title="اضغط لتكبير الفاتورة">'):'')+
         '<div style="flex:1"><div class="name">'+esc(e.name)+' — '+(parseFloat(e.amount)||0).toFixed(2)+' €</div>'+
         (e.desc?('<div class="meta">'+esc(e.desc)+'</div>'):'')+'</div>'+
         (canManage(e)?'<button class="iconbtn" onclick="delExpense(\''+id+'\')">✕</button>':'')+'</div>';
