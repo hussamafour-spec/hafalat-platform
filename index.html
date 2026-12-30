@@ -657,9 +657,21 @@ function isTypingInForm(){
   var wrap = document.querySelector('.wrap');
   return (tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') && wrap && wrap.contains(el);
 }
+/* نموذج "تسجيل مصروف" قد يبقى المستخدم فيه دقائق (يلتقط صورة الفاتورة من الكاميرا مثلاً)
+   دون أن يكون أي عنصر فيه هو activeElement (مثلاً أثناء فتح نافذة اختيار الملف نفسها) —
+   فلا يكفي فحص التركيز وحده. نفحص أيضاً إن كان فيه محتوى غير محفوظ بعد، ونمنع إعادة
+   البناء الدورية من محوه قبل أن يضغط المستخدم "تسجيل المصروف". */
+function hasUnsavedExpenseDraft(){
+  var name = document.getElementById('eName');
+  var amount = document.getElementById('eAmount');
+  var desc = document.getElementById('eDesc');
+  var receipt = document.getElementById('eReceipt');
+  if(!name && !amount && !desc && !receipt) return false;
+  return !!((name && name.value.trim()) || (amount && amount.value) || (desc && desc.value.trim()) || (receipt && receipt.files && receipt.files.length>0));
+}
 function render(){
   if(!gateIsOpen()) return;
-  if(isTypingInForm()) return;
+  if(isTypingInForm() || hasUnsavedExpenseDraft()) return;
   renderHero();
   renderTabs();
   if(!state.meta){
