@@ -54,6 +54,7 @@
   .stage-bg{position:absolute; inset:14px; border-radius:22px; border:1px solid var(--border);
     background:linear-gradient(160deg,#2a1020,#1a0a12); overflow:hidden; box-shadow:var(--shadow); transition:background 1s ease}
   .stage-content{position:relative; z-index:3; text-align:center; padding:20px; max-width:86%}
+  .stage-content:has(.tv-frame.yt){max-width:97%; width:97%}
   .stage-badge{display:inline-block; font-size:13px; color:var(--muted); background:rgba(0,0,0,.25);
     border:1px solid var(--border); padding:4px 14px; border-radius:999px; margin-bottom:18px}
   .stage-icon{font-size:76px; line-height:1; margin-bottom:10px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
@@ -80,7 +81,7 @@
     background:linear-gradient(145deg,#120810,#1f0d16); display:flex; align-items:center; justify-content:center;
     margin:0 auto 14px; box-shadow:inset 0 0 40px rgba(0,0,0,.5); overflow:hidden}
   .tv-frame span{color:var(--muted); font-size:15px; padding:0 20px; text-align:center}
-  .tv-frame.yt{width:min(100%,900px)}
+  .tv-frame.yt{width:100%; max-width:100%; max-height:72vh}
   .tv-frame.yt iframe{width:100%; height:100%; border:0}
   .tv-caption{font-size:16px; color:var(--muted); margin-top:2px}
 
@@ -444,7 +445,7 @@ function renderStage(phase){
   var skipGenericTitle = (phase.mode === 'celebrate');
   if(phase.mode === 'tv'){
     if(currentYtId){
-      html += '<div class="tv-frame yt"><iframe src="https://www.youtube.com/embed/'+currentYtId+'?autoplay=1&rel=0" title="بث مباشر" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+      html += '<div class="tv-frame yt"><iframe src="https://www.youtube.com/embed/'+currentYtId+'?autoplay=1&rel=0&fs=0" title="بث مباشر" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>';
       html += '<div class="tv-caption">'+phase.icon+' '+phase.title+'</div>';
       skipGenericTitle = true;
     } else {
