@@ -143,6 +143,26 @@
   .t-time{font-size:11.5px; color:var(--gold-soft); direction:ltr; display:block}
   .t-title{font-size:14.5px; font-weight:700}
 
+  /* ---------------- الساعة المدورة (أعلى يمين الشاشة) ---------------- */
+  .clock-widget{position:absolute; top:26px; right:26px; z-index:7; display:flex; flex-direction:column;
+    align-items:center; gap:9px}
+  .clock-face{position:relative; width:126px; height:126px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #2d1422, #170910 72%); border:3px solid var(--gold);
+    box-shadow:0 10px 26px rgba(0,0,0,.55), inset 0 0 16px rgba(0,0,0,.45)}
+  .clock-tick{position:absolute; left:50%; top:6px; width:2px; height:9px; background:rgba(232,196,104,.5);
+    transform-origin:50% 57px}
+  .clock-tick.major{width:3px; height:13px; background:var(--gold)}
+  .clock-hand{position:absolute; left:50%; top:50%; transform-origin:50% 100%; border-radius:3px}
+  .clock-hand.hour{width:5px; height:32px; margin-left:-2.5px; margin-top:-32px; background:#f3e3b8}
+  .clock-hand.minute{width:3.5px; height:45px; margin-left:-1.75px; margin-top:-45px; background:var(--gold)}
+  .clock-hand.second{width:1.5px; height:50px; margin-left:-.75px; margin-top:-50px; background:#ff8a65}
+  .clock-center{position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px;
+    border-radius:50%; background:var(--gold); border:2px solid #170910}
+  .cw-label{font-size:12.5px; color:var(--text); background:rgba(10,4,7,.72); padding:3px 12px;
+    border-radius:999px; border:1px solid var(--border); font-weight:700; letter-spacing:.5px}
+  .cw-countdown{font-size:12.5px; font-weight:700; color:var(--gold); background:rgba(10,4,7,.78);
+    padding:4px 13px; border-radius:999px; border:1px solid var(--border); white-space:nowrap}
+
   /* ---------------- الشريط السفلي للتنبيهات ---------------- */
   .ticker{position:fixed; bottom:0; inset-inline:0; z-index:5; display:flex; align-items:center;
     justify-content:center; padding:10px 20px; background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0));
@@ -191,6 +211,16 @@
       <div class="big-countdown" id="bigCountdown">
         <div class="num" id="bigNum">10</div>
         <div class="sub">ثانية لاستقبال 2027 🎆</div>
+      </div>
+      <div class="clock-widget" id="clockWidget">
+        <div class="clock-face" id="clockFace">
+          <div class="clock-hand hour" id="chHour"></div>
+          <div class="clock-hand minute" id="chMinute"></div>
+          <div class="clock-hand second" id="chSecond"></div>
+          <div class="clock-center"></div>
+        </div>
+        <div class="cw-label" id="cwDigital">00:00:00</div>
+        <div class="cw-countdown" id="cwCountdown">⏳ متبقي حتى 2027: 00:00:00</div>
       </div>
     </div>
 
@@ -435,6 +465,39 @@ function burstConfetti(count){
   }
 }
 
+/* ---------------- الساعة المدورة: وقت حقيقي دائماً، بشكل مستقل عن وضع المحاكاة/المباشر ---------------- */
+(function(){
+  var face = document.getElementById('clockFace');
+  for(var i=0;i<12;i++){
+    var t = document.createElement('div');
+    t.className = 'clock-tick' + (i%3===0 ? ' major' : '');
+    t.style.transform = 'translateX(-50%) rotate(' + (i*30) + 'deg)';
+    face.appendChild(t);
+  }
+})();
+function tickAnalogClock(){
+  var now = new Date();
+  var h = now.getHours()%12, m = now.getMinutes(), s = now.getSeconds();
+  document.getElementById('chHour').style.transform = 'rotate('+((h+m/60)*30)+'deg)';
+  document.getElementById('chMinute').style.transform = 'rotate('+((m+s/60)*6)+'deg)';
+  document.getElementById('chSecond').style.transform = 'rotate('+(s*6)+'deg)';
+  document.getElementById('cwDigital').textContent =
+    String(now.getHours()).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+
+  // عد تنازلي حقيقي (مش محاكى) لنهاية السنة، يبان طول السهرة مش بس آخر نص ساعة
+  var cwEl = document.getElementById('cwCountdown');
+  if(now.getMonth() === 0){ // صرنا بشهر كانون الثاني: السنة الجديدة وصلت فعلاً
+    cwEl.textContent = '🎉 أهلاً 2027';
+  } else {
+    var endOfYear = new Date(now.getFullYear(), 11, 31, 24, 0, 0, 0); // = أول لحظة من 1 كانون الثاني
+    var diffSec = Math.max(0, Math.round((endOfYear - now)/1000));
+    var hh=Math.floor(diffSec/3600), mm=Math.floor((diffSec%3600)/60), ss=diffSec%60;
+    cwEl.textContent = '⏳ متبقي حتى 2027: '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+  }
+}
+tickAnalogClock();
+setInterval(tickAnalogClock, 1000);
+
 var jumpSelect = document.getElementById('jumpSelect');
 PROGRAM.forEach(function(p,i){
   var o = document.createElement('option');
@@ -571,8 +634,25 @@ function renderSide(phase){
   }
 }
 
+/* تنبيه تلقائي قبل بداية كل فقرة بشوي، لحتى الكل يجهز قبلها */
+var UPCOMING_LEAD_MIN = 10; // قد ايش دقيقة قبل الفقرة يبدأ التنبيه
+function upcomingPhaseReminder(){
+  var cur = currentPhase();
+  var idx = PROGRAM.indexOf(cur);
+  var nxt = PROGRAM[idx+1];
+  if(!nxt) return null;
+  var remain = nxt.s - simMin;
+  if(remain > 0 && remain <= UPCOMING_LEAD_MIN){
+    var mins = Math.ceil(remain);
+    return {text: '⏰ بعد ' + mins + (mins===1?' دقيقة':' د') + ': ' + nxt.icon + ' ' + nxt.title};
+  }
+  return null;
+}
 function activeReminders(){
-  return REMINDERS.filter(function(r){ return simMin>=r.s && simMin<r.e; });
+  var list = REMINDERS.filter(function(r){ return simMin>=r.s && simMin<r.e; });
+  var upcoming = upcomingPhaseReminder();
+  if(upcoming) list = [upcoming].concat(list);
+  return list;
 }
 function refreshTicker(){
   var active = activeReminders();
