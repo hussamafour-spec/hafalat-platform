@@ -233,19 +233,23 @@
 <div class="demo-panel" id="demoPanel">
   <h4>🧪 لوحة التجربة <button class="collapse-btn" id="collapseBtn">إخفاء ▾</button></h4>
   <div class="demo-row">
-    <label>قفز لفقرة:</label>
+    <button id="liveBtn" style="width:100%; margin-bottom:4px" class="active">🔴 رجوع للوقت المباشر</button>
+    <div id="liveBadge" style="font-size:12px; text-align:center; color:var(--gold); font-weight:700"></div>
+  </div>
+  <div class="demo-row">
+    <label>قفز لفقرة (للتجربة فقط):</label>
     <select id="jumpSelect"></select>
   </div>
   <div class="demo-row">
-    <label>تحريك الوقت يدوياً: <span id="sliderTimeLabel"></span></label>
+    <label>تحريك الوقت يدوياً (للتجربة فقط): <span id="sliderTimeLabel"></span></label>
     <input type="range" id="timeSlider" min="0" max="540" value="0" step="1">
   </div>
   <div class="demo-btns">
-    <button id="playBtn">▶ تشغيل تلقائي</button>
+    <button id="playBtn">▶ تشغيل تلقائي (تجربة)</button>
     <button id="resetBtn">⏮ البداية</button>
   </div>
   <div class="demo-row" style="margin-top:9px; font-size:11px; color:var(--muted); line-height:1.6">
-    هاد نموذج تجريبي بوقت محاكى بس، مش الوقت الحقيقي. بالنسخة النهائية الشاشة بتاخد البرنامج والوقت تلقائياً من منصة الحفلات.
+    الشاشة بتاخد الوقت تلقائياً من ساعة الكمبيوتر (وضع "مباشر"). استخدم الأدوات فوق فقط للتجربة قبل السهرة — وبعدها دوس "رجوع للوقت المباشر" لترجع تتبع الوقت الحقيقي.
   </div>
 </div>
 
@@ -286,12 +290,44 @@ var REMINDERS = [
 ];
 
 /* ---------------- الحالة ---------------- */
-var simMin = 0; // دقائق منذ 18:00 (محاكاة)
+var simMin = 0; // دقائق منذ 18:00
 var playing = false, playTimer = null;
 var tickerRotateTimer = null, tickerIdx = 0;
 var countdownState = { fired:false };
 var currentYtId = null;
 var lastStageKey = null;
+
+/* ---------------- الوضع المباشر (الوقت الحقيقي) ---------------- */
+var liveMode = false, liveTimer = null;
+function realSimMin(){
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds(), ms = now.getMilliseconds();
+  if(h >= 3 && h < 18) return 0; // نهاراً قبل بداية السهرة: نبقى على أول فقرة
+  var totalSec = h*3600 + m*60 + s + ms/1000;
+  if(h < 18) totalSec += 24*3600; // بعد منتصف الليل: استمرار لنفس ليلة السهرة
+  totalSec -= 18*3600;
+  return Math.max(0, Math.min(TOTAL_MIN, totalSec/60));
+}
+function updateLiveBadge(){
+  var b = document.getElementById('liveBadge');
+  if(!b) return;
+  b.textContent = liveMode ? '🔴 مباشر (الوقت الحقيقي)' : '🧪 وضع التجربة اليدوي';
+  b.classList.toggle('is-live', liveMode);
+}
+function startLive(){
+  liveMode = true;
+  stopPlay();
+  clearInterval(liveTimer);
+  liveTimer = setInterval(function(){ setSim(realSimMin()); }, 500);
+  setSim(realSimMin());
+  updateLiveBadge();
+}
+function stopLive(){
+  if(!liveMode) return;
+  liveMode = false;
+  clearInterval(liveTimer); liveTimer = null;
+  updateLiveBadge();
+}
 
 function extractYouTubeId(url){
   if(!url) return null;
@@ -568,14 +604,15 @@ function setSim(min){
 
 /* ---------------- تحكم لوحة التجربة ---------------- */
 document.getElementById('timeSlider').addEventListener('input', function(e){
-  stopPlay();
+  stopLive(); stopPlay();
   setSim(Number(e.target.value));
 });
 jumpSelect.addEventListener('change', function(e){
-  stopPlay();
+  stopLive(); stopPlay();
   setSim(Number(e.target.value)+2); // +2 لنكون داخل الفقرة مش بالضبط على حدّها
 });
-document.getElementById('resetBtn').addEventListener('click', function(){ stopPlay(); setSim(0); });
+document.getElementById('resetBtn').addEventListener('click', function(){ stopLive(); stopPlay(); setSim(0); });
+document.getElementById('liveBtn').addEventListener('click', function(){ liveMode ? stopLive() : startLive(); });
 
 var playBtn = document.getElementById('playBtn');
 function stopPlay(){
@@ -583,6 +620,7 @@ function stopPlay(){
   playBtn.textContent = '▶ تشغيل تلقائي'; playBtn.classList.remove('active');
 }
 function startPlay(){
+  stopLive();
   playing = true; playBtn.textContent = '⏸ إيقاف'; playBtn.classList.add('active');
   playTimer = setInterval(function(){
     var next = simMin + 0.6; // سرعة محاكاة لطيفة
@@ -630,7 +668,7 @@ document.getElementById('tvCollapseBtn').addEventListener('click', function(e){
 
 document.getElementById('ytInput').value = 'https://www.youtube.com/watch?v=z17Q9n3JCvE';
 loadYouTube();
-setSim(0);
+startLive();
 </script>
 </body>
 </html>
